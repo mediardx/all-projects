@@ -1,0 +1,12 @@
+{
+  "name": "kindred-invitations",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "npm run dev --workspace=@kindred/web",
+    "dev:api": "npm run dev --workspace=@kindred/api",
+    "build": "npm run build --workspace=@kindred/web && npm run build --workspace=@kindred/api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
