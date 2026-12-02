@@ -24,6 +24,8 @@ npm run build
 
 For local development without the app containers, start MongoDB on localhost, run `npm run dev:api` in one terminal and `npm run dev` in another, then open the URL printed by Vite. To use another database, put `MONGODB_URI` in `apps/api/.env` or set it in the terminal running the API.
 
+Copy `apps/api/.env.example` to `apps/api/.env` for the local settings. The API listens on port 3000 and connects to `mongodb://127.0.0.1:27017/kindred`. To select another database, set its name in the URI. Startup initializes the `users` and `sessions` collections and their indexes before the API starts listening. Docker uses internal API port 4000 and its own MongoDB service. The local API environment file is excluded from Docker builds.
+
 - `apps/web` contains the React app and invitation-studio styling.
 - `apps/api` contains the Express API, authentication, and MongoDB access.
 - `packages/contracts` contains shared form and API validation.

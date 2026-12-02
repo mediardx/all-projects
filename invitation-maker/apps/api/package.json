@@ -6,7 +6,7 @@
     "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
     "build": "tsc --noEmit && esbuild src/server.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@kindred/contracts=../../packages/contracts/auth.ts --outfile=dist/server.js",
     "typecheck": "tsc --noEmit",
-    "start": "node dist/server.js"
+    "start": "node --env-file-if-exists=.env dist/server.js"
   },
   "dependencies": {
     "@kindred/contracts": "0.1.0",

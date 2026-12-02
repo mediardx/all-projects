@@ -9,7 +9,7 @@ const server = createApp(database).listen(config.PORT, '0.0.0.0', () => {
 
 function shutdown() {
   server.close(() => {
-    void database.client.close().catch(() => { process.exitCode = 1; });
+    void database.disconnect().catch(() => { process.exitCode = 1; });
   });
 }
 

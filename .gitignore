@@ -1,0 +1,7 @@
+# Local MongoDB files and development server logs
+/.local-mongo/
+/invitation-maker/.local-mongo/
+/invitation-maker/.local-logs/
+
+# Local API configuration
+/invitation-maker/apps/api/.env

@@ -1,14 +1,15 @@
 import type { Account } from '@kindred/contracts';
-import { Check, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from './features/auth/auth-api';
 import { AuthForm } from './features/auth/AuthForm';
+import { Studio } from './features/studio/Studio';
 
 export function App() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
   const isSignup = pathname === '/signup';
-  const [account, setAccount] = useState<Account | null>(null);
+  const [account, setAccount] = useState<Account | null>();
   const sessionRestore = useRef<AbortController | null>(null);
   const [isSigningOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -19,18 +20,22 @@ export function App() {
     authApi.session(controller.signal).then(({ account }) => {
       if (!controller.signal.aborted) setAccount(account);
     }).catch(() => {
-      // The forms surface connection errors when submitted.
+      if (!controller.signal.aborted) setAccount(null);
     });
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    document.title = `${account ? 'Your account' : isSignup ? 'Sign up' : 'Log in'} | Kindred`;
-  }, [isSignup, account]);
+    const page = pathname.startsWith('/create/') ? 'Invitation Editor' : 'Invitation Studio';
+    document.title = `${account ? page : isSignup ? 'Sign up' : 'Log in'} | Kindred`;
+  }, [pathname, isSignup, account]);
 
   function onAuthenticated(account: Account) {
     sessionRestore.current?.abort();
     setAccount(account);
+    if (typeof state?.returnTo === 'string' && /^\/create\/[a-z-]+$/.test(state.returnTo)) {
+      navigate(state.returnTo, { replace: true });
+    }
   }
 
   async function signOut() {
@@ -39,11 +44,33 @@ export function App() {
     try {
       await authApi.logout();
       setAccount(null);
+      navigate('/login', { replace: true });
     } catch {
       setSignOutError('We couldn’t log you out. Please try again.');
     } finally {
       setSigningOut(false);
     }
+  }
+
+  if (account === undefined) {
+    return <main className="session-loading" role="status">Opening Kindred…</main>;
+  }
+
+  if (account) {
+    if (pathname === '/login' || pathname === '/signup') return <Navigate to="/" replace />;
+
+    return (
+      <Studio
+        account={account}
+        onSignOut={signOut}
+        isSigningOut={isSigningOut}
+        signOutError={signOutError}
+      />
+    );
+  }
+
+  if (pathname.startsWith('/create/')) {
+    return <Navigate to="/login" state={{ returnTo: pathname }} replace />;
   }
 
   return (
@@ -53,35 +80,21 @@ export function App() {
           <img src="/kindred.svg" alt="" width="40" height="40" />
           <span>kindred<span className="brand-period">.</span></span>
         </Link>
-        {!account && (
-          <nav className="account-nav" aria-label="Account">
-            <span>{isSignup ? 'Already a member?' : 'New to Kindred?'}</span>
-            <Link className="nav-link" to={isSignup ? '/login' : '/signup'}>
-              {isSignup ? 'Log in' : 'Sign up'}
-            </Link>
-          </nav>
-        )}
+        <nav className="account-nav" aria-label="Account">
+          <span>{isSignup ? 'Already a member?' : 'New to Kindred?'}</span>
+          <Link className="nav-link" to={isSignup ? '/login' : '/signup'} state={state}>
+            {isSignup ? 'Log in' : 'Sign up'}
+          </Link>
+        </nav>
       </header>
 
       <main className="auth-layout">
         <div className="form-panel">
-          {account ? (
-            <section className="form-content" aria-labelledby="account-title">
-              <p className="eyebrow"><Check size={16} aria-hidden="true" /> Signed in</p>
-              <h1 id="account-title">You’re in, <em>{account.name.split(' ')[0]}.</em></h1>
-              <p className="intro">You’re signed in as <strong>{account.email}</strong>.</p>
-              {signOutError && <p className="form-error" role="alert">{signOutError}</p>}
-              <button className="primary-button" onClick={signOut} disabled={isSigningOut}>
-                <LogOut size={18} aria-hidden="true" /> {isSigningOut ? 'Logging out…' : 'Log out'}
-              </button>
-            </section>
-          ) : (
-            <Routes>
-              <Route path="/login" element={<AuthForm key="login" mode="login" onAuthenticated={onAuthenticated} />} />
-              <Route path="/signup" element={<AuthForm key="signup" mode="signup" onAuthenticated={onAuthenticated} />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
-            </Routes>
-          )}
+          <Routes>
+            <Route path="/login" element={<AuthForm key="login" mode="login" onAuthenticated={onAuthenticated} />} />
+            <Route path="/signup" element={<AuthForm key="signup" mode="signup" onAuthenticated={onAuthenticated} />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
         </div>
 
         <aside className="editorial-panel" aria-label="The invitation studio">

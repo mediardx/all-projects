@@ -16,6 +16,7 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
+      PORT: "4000"
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/kindred}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       TRUST_PROXY: "true"
