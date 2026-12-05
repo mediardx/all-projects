@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#faf7f2" />
+    <meta name="description" content="Explore Sleepino bedding. Shop bed sheets, fitted sheets, comforters and pillow covers made for softer mornings." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sleepino" />
+    <meta property="og:title" content="Sleepino | Good nights. Softer mornings." />
+    <meta property="og:description" content="Explore Sleepino bedding, from everyday cotton to silky satin and cosy comforters." />
+    <meta property="og:image" content="/images/hero-960.webp" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      if (location.pathname === '%BASE_URL%') {
+        const hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.fetchPriority = 'high';
+        hero.imageSrcset = '%BASE_URL%images/hero-640.webp 640w, %BASE_URL%images/hero-960.webp 960w, %BASE_URL%images/hero-1440.webp 1440w';
+        hero.imageSizes = '(max-width: 760px) calc(100vw - 32px), (max-width: 1500px) 56vw, 790px';
+        document.head.appendChild(hero);
+      }
+    </script>
+    <title>Sleepino | Good nights. Softer mornings.</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Explore the official <a href="https://sleepino.in/">Sleepino store</a> when JavaScript is disabled.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

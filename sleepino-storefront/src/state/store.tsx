@@ -1,0 +1,93 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { productName, type Product, type Variant } from '../data/catalog'
+
+export interface Selection {
+  product: Pick<Product, 'id' | 'category' | 'title' | 'color' | 'price' | 'url' | 'compareAt' | 'material'>
+  variant: Variant
+  quantity: number
+}
+
+interface Store {
+  bag: Selection[]
+  saved: Selection['product'][]
+  count: number
+  message: string
+  add: (product: Product, variant: Variant, quantity: number) => void
+  changeQuantity: (id: string, quantity: number) => void
+  toggleSaved: (product: Selection['product']) => void
+}
+
+const StoreContext = createContext<Store | undefined>(undefined)
+const storageKey = 'sleepino-storefront-v1'
+
+function readStorage(): Pick<Store, 'bag' | 'saved'> {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
+    return {
+      bag: Array.isArray(data.bag) ? data.bag.filter((line: Selection) => line?.product?.id && line?.variant?.id && line.quantity > 0) : [],
+      saved: Array.isArray(data.saved) ? data.saved.filter((product: Product) => product?.id) : [],
+    }
+  } catch {
+    return { bag: [], saved: [] }
+  }
+}
+
+const snapshot = ({ id, title, category, color, price, url, compareAt, material }: Selection['product']) =>
+  ({ id, title, category, color, price, url, compareAt, material })
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [persisted, setPersisted] = useState(readStorage)
+  const { bag, saved } = persisted
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(persisted)) } catch { /* private storage can be disabled */ }
+  }, [persisted])
+
+  useEffect(() => {
+    if (!message) return
+    const timer = window.setTimeout(() => setMessage(''), 3500)
+    return () => window.clearTimeout(timer)
+  }, [message])
+
+  const store: Store = {
+    bag,
+    saved,
+    count: bag.reduce((count, line) => count + line.quantity, 0),
+    message,
+    add(product, variant, quantity) {
+      if (!variant.available) return
+      setPersisted((previous) => {
+        const match = previous.bag.find((line) => line.variant.id === variant.id)
+        const next = match
+          ? previous.bag.map((line) => line === match ? { ...line, quantity: Math.min(99, line.quantity + quantity) } : line)
+          : [...previous.bag, { product: snapshot(product), variant, quantity }]
+        return { ...previous, bag: next }
+      })
+      setMessage(productName(product) + ' added to your bag.')
+    },
+    changeQuantity(id, quantity) {
+      setPersisted((previous) => ({
+        ...previous,
+        bag: previous.bag.map((line) => line.variant.id === id ? { ...line, quantity: Math.min(99, quantity) } : line)
+          .filter((line) => line.quantity > 0),
+      }))
+    },
+    toggleSaved(product) {
+      const alreadySaved = saved.some((item) => item.id === product.id)
+      setPersisted((previous) => {
+        const exists = previous.saved.some((item) => item.id === product.id)
+        return { ...previous, saved: exists ? previous.saved.filter((item) => item.id !== product.id) : [...previous.saved, snapshot(product)] }
+      })
+      setMessage(alreadySaved ? 'Removed from saved items.' : 'Added to saved items.')
+    },
+  }
+
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
+}
+
+export function useStore() {
+  const store = useContext(StoreContext)
+  if (!store) throw new Error('StoreProvider is required.')
+  return store
+}
