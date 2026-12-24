@@ -378,3 +378,19 @@ a.contact-card:hover { background: var(--color-petal); }
     @keyframes hero-drift { to { transform: scale(1.055) translateY(1.4%); } }
   }
 }
+
+.product-image-unavailable { display: grid; aspect-ratio: 4 / 5; width: 100%; height: 100%; place-items: center; background: var(--color-petal); color: var(--color-wine); }
+.product-thumbnails { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.product-thumbnail { width: 58px; aspect-ratio: 1; overflow: hidden; border: 2px solid transparent; background: var(--color-petal); }
+.product-thumbnail[aria-pressed="true"] { border-color: var(--color-wine); }
+.product-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.detail-accordions p { white-space: pre-line; }
+.detail-accordions dl { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.detail-accordions dt { max-width: min(36vw, 20ch); overflow-wrap: anywhere; }
+
+.prose-content > p, .prose-content > ul, .prose-content > ol { margin-block: 0 18px; }
+.prose-content > h2 { margin-block: 28px 10px; }
+.prose-content ul, .prose-content ol { padding-left: 26px; color: var(--color-muted); }
+.prose-content ul { list-style: disc; }
+.prose-content ol { list-style: decimal; }
+.prose-content li { margin-block: 5px; }

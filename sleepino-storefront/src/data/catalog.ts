@@ -8,6 +8,9 @@ export interface Variant {
   compareAt: number
   available: boolean
   url: string
+  sku?: string
+  stock?: number
+  image?: string
 }
 
 export interface Product {
@@ -23,30 +26,53 @@ export interface Product {
   variants: Variant[]
   available: boolean
   facts?: Record<string, string>
+  sku?: string
+  brand?: string
+  description?: string
+  composition?: string
+  images?: string[]
+  care?: string
+  delivery?: string
+  returns?: string
 }
 
-interface Catalog {
+export interface Catalog {
   products: Product[]
   spotlight: string[]
   newArrivals: string[]
 }
 
-let request: Promise<Catalog> | undefined
+let cache: { until: number; request: Promise<Catalog> } | undefined
+
+export function invalidateCatalog() {
+  cache = undefined
+}
+
+async function fetchCatalog() {
+  const base = import.meta.env.BASE_URL
+  const live = await fetch(base + 'api/catalog', { signal: AbortSignal.timeout(3500) }).catch(() => null)
+  if (live?.status === 503) throw new Error('The catalog database is unavailable.')
+  if (live?.ok && live.headers.get('content-type')?.includes('application/json')) {
+    return live.json() as Promise<Catalog>
+  }
+  const snapshot = await fetch(base + 'catalog.json')
+  if (!snapshot.ok) throw new Error('Catalog is unavailable.')
+  return snapshot.json() as Promise<Catalog>
+}
+
 export function loadCatalog() {
-  request ??= fetch(import.meta.env.BASE_URL + 'catalog.json')
-    .then((response) => {
-      if (!response.ok) throw new Error('Catalog is unavailable.')
-      return response.json() as Promise<Catalog>
-    })
-    .catch((error: unknown) => {
-      request = undefined
-      throw error
-    })
+  if (cache && cache.until > Date.now()) return cache.request
+  const request = fetchCatalog().catch((error: unknown) => {
+    if (cache?.request === request) invalidateCatalog()
+    throw error
+  })
+  cache = { until: Date.now() + 30_000, request }
   return request
 }
 
-const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
-export const priceText = (value: number) => rupees.format(value)
+const wholeRupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+const rupeesAndPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
+export const priceText = (value: number) => (Number.isInteger(value) ? wholeRupees : rupeesAndPaise).format(value)
 export const productPath = (product: Pick<Product, 'id' | 'title'>) =>
   '/product/' + product.id + '/' + product.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90)
 
@@ -57,11 +83,9 @@ const showcased: Record<string, { name: string; image: string }> = {
   Nl6PsJ7R: { name: '200 GSM Microfiber Comforter', image: 'comforters' },
 }
 
-export const productName = (product: Pick<Product, 'id' | 'title'>) =>
-  showcased[product.id]?.name ?? product.title.split(' | ')[0]
+export const productName = (product: Pick<Product, 'id' | 'title' | 'sku'>) =>
+  product.sku ? product.title : showcased[product.id]?.name ?? product.title.split(' | ')[0]
 export const productImage = (product: Pick<Product, 'id' | 'category'>) =>
   showcased[product.id]?.image ?? product.category
 
-export function officialProductUrl(path: string) {
-  return 'https://sleepino.in' + path
-}
+export const variantLimit = (variant: Variant) => Math.min(99, variant.stock ?? 99)

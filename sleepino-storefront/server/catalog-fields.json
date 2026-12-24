@@ -1,0 +1,36 @@
+{
+  "Products": [
+    ["PRODUCT SKU", true, 20],
+    ["PRODUCT NAME", true, 30],
+    ["CATEGORY", true, 15],
+    ["FABRIC", true, 15],
+    ["FABRIC COMPOSITION", true, 25],
+    ["IMAGES", true, 40],
+    ["PUBLISH", false, 13],
+    ["SUBCATEGORIES", false, 26],
+    ["BRAND", false, 15],
+    ["DESCRIPTION", false, 38],
+    ["COLOUR", false, 18],
+    ["PATTERN", false, 15],
+    ["THREAD COUNT", false, 18],
+    ["GSM", false, 10],
+    ["COUNTRY OF ORIGIN", false, 23],
+    ["PACKAGE CONTENTS", false, 29],
+    ["CARE INSTRUCTIONS", false, 34],
+    ["DELIVERY NOTES", false, 31],
+    ["RETURN NOTES", false, 32],
+    ["PRODUCT URL", false, 34],
+    ["ADDITIONAL DETAILS", false, 31]
+  ],
+  "Variants": [
+    ["PRODUCT SKU", true, 20],
+    ["VARIANT SKU", true, 21],
+    ["SIZE", true, 26],
+    ["PRICE INR", true, 14],
+    ["STOCK", true, 12],
+    ["MRP INR", false, 14],
+    ["COLOUR", false, 18],
+    ["IMAGE", false, 38],
+    ["PRODUCT URL", false, 34]
+  ]
+}

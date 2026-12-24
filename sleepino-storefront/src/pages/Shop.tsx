@@ -2,7 +2,7 @@ import { useId, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
 import { categories, edits, officialId, shopPath } from '../data/collections'
-import { contact, storeUrl } from '../data/store'
+import { contact } from '../data/store'
 import { useCatalog } from '../data/useCatalog'
 import { type Product } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
@@ -22,6 +22,7 @@ const sortOptions = [
   { id: 'new', label: 'New arrivals' },
   { id: 'name', label: 'Name: A to Z' },
 ]
+const productColours = (product: Product) => [product.color, ...product.variants.map((variant) => variant.color ?? '')]
 const options = (values: string[]) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((value) => ({ id: value, label: value }))
 const normalize = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
@@ -52,12 +53,11 @@ export default function Shop({ search = false }: { search?: boolean }) {
   const sub = parent?.sub.find(([id]) => id === collection)
   const edit = edits.find((item) => item.id === collection)
   const title = search ? 'Search bedding' : sub?.[1] ?? edit?.name ?? parent?.name ?? 'Shop all bedding'
-  const official = storeUrl + (sub?.[2] ?? edit?.official ?? parent?.official ?? (search ? '/search' : '/'))
   const tokens = normalize(query).split(' ').filter(Boolean).map((word) => word.length > 3 ? word.replace(/s$/, '') : word)
   let collectionProducts: Product[] = []
   if (catalog.status === 'ready') {
     collectionProducts = catalog.data.products.filter((product) => {
-      if (collection === 'comforters-100') return product.category === 'comforters' && /\b(100|150)\s*gsm\b/i.test(product.title)
+      if (collection === 'comforters-100') return product.category === 'comforters' && (product.collections.includes(collection) || /\b(100|150)\s*gsm\b/i.test(product.title))
       if (collection === 'satin-edit') return product.material === 'Satin'
       if (sub) return product.collections.includes(officialId(sub[2]) ?? '')
       if (edit) return product.collections.includes(officialId(edit.official) ?? '')
@@ -67,11 +67,11 @@ export default function Shop({ search = false }: { search?: boolean }) {
 
   const matches = collectionProducts.filter((product) => {
     const categoryName = categories.find((category) => category.id === product.category)?.name
-    const content = normalize([product.title, categoryName, product.color, product.material, ...product.variants.map((variant) => variant.size)].join(' '))
+    const content = normalize([product.title, product.sku, categoryName, ...productColours(product), product.material, product.composition, ...product.variants.flatMap((variant) => [variant.size, variant.sku])].join(' '))
     return tokens.every((word) => content.includes(word))
   })
   const filtered = matches.filter((product) =>
-    (!type || product.category === type) && (!material || product.material === material) && (!color || product.color === color)
+    (!type || product.category === type) && (!material || product.material === material) && (!color || productColours(product).includes(color))
     && (!size || product.variants.some((variant) => variant.size === size)) && (!price || (product.price >= min && product.price < max)),
   )
   if (sort === 'low') filtered.sort((a, b) => a.price - b.price)
@@ -131,7 +131,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
         <div className="filter-list">
           {!parent && <SelectFilter name="Product type" value={type} choices={categories.map((item) => ({ id: item.id, label: item.name }))} onChange={(value) => setOption('type', value)} placeholder="All types" />}
           <SelectFilter name="Fabric" value={material} choices={options(matches.map((item) => item.material))} onChange={(value) => setOption('material', value)} placeholder="All fabrics" />
-          <SelectFilter name="Colour" value={color} choices={options(matches.map((item) => item.color))} onChange={(value) => setOption('color', value)} placeholder="All colours" />
+          <SelectFilter name="Colour" value={color} choices={options(matches.flatMap(productColours))} onChange={(value) => setOption('color', value)} placeholder="All colours" />
           <SelectFilter name="Size" value={size} choices={options(matches.flatMap((item) => item.variants.map((variant) => variant.size)))} onChange={(value) => setOption('size', value)} placeholder="All sizes" />
           <SelectFilter name="Price" value={price} choices={prices} onChange={(value) => setOption('price', value)} placeholder="All prices" />
           <SelectFilter name="Sort by" value={sort} choices={sortOptions} onChange={(value) => setOption('sort', value)} />
@@ -144,9 +144,9 @@ export default function Shop({ search = false }: { search?: boolean }) {
       {filtered.length ? <>
         <div className="product-grid shop-grid">{filtered.slice(0, pageSize).map((product) => <ProductCard key={product.id} product={product} heading="h2" />)}</div>
         {filtered.length > pageSize && <div className="load-more"><button type="button" className="button button-outline" onClick={() => setOption('show', String(pageSize + step))}>Load more</button></div>}
-        <p className="image-note">Editorial imagery. Product photos, current pricing and stock are on the live Sleepino store.</p>
+
       </> : <Empty title="No bedding found."><p>Try a different search or clear the selected filters.</p></Empty>}
     </>}
-    <div className="shop-live"><a className="text-link" href={official}>Browse the live Sleepino catalog</a><a className="text-link" href={contact.whatsapp}>Get help finding a product</a></div>
+    <div className="shop-live"><Link className="text-link" to="/collections">Browse all collections</Link><a className="text-link" href={contact.whatsapp}>Get help finding a product</a></div>
   </div>
 }

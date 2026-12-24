@@ -1,4 +1,3 @@
-export const storeUrl = 'https://sleepino.in'
 export const contact = {
   phone: '+91 88786 48790',
   phoneUrl: 'tel:+918878648790',
@@ -6,7 +5,6 @@ export const contact = {
   email: 'textilekhatri@gmail.com',
   address: '84/3 Khatipura, Sukhliya, Gouri Nagar Main Road, Indore, Madhya Pradesh 452003',
   instagram: 'https://www.instagram.com/_sleepino_/',
-  facebook: 'https://www.facebook.com/profile.php?id=61565781727447',
 }
 
 export const policies = [

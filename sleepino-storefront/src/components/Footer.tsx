@@ -20,6 +20,6 @@ export function Footer() {
       <nav aria-label="Customer care"><h2>Customer care</h2><Link to="/about-us">About Sleepino</Link><Link to="/orders">My orders</Link>{policies.map((policy) => <Link key={policy.slug} to={'/' + policy.slug}>{policy.name}</Link>)}</nav>
       <div className="footer-contact"><h2>Get in touch</h2><a href={contact.phoneUrl}>{contact.phone}</a><a href={'mailto:' + contact.email}>{contact.email}</a><p>Indore, Madhya Pradesh, India</p><Link to="/contact">Contact and support</Link></div>
     </div>
-    <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Sleepino</span><span>India · INR ₹</span></div>
+    <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Sleepino</span><div className="management-actions"><Link to="/admin/products">Catalog upload</Link><Link to="/admin/orders">Store management</Link></div><span>India · INR ₹</span></div>
   </footer>
 }

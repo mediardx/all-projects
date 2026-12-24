@@ -7,15 +7,10 @@ import { Reveal } from '../components/Reveal'
 import { type Product } from '../data/catalog'
 import { categories, shopPath } from '../data/collections'
 import featuredData from '../data/featured.json'
-import { storeUrl } from '../data/store'
+import { feedback } from '../data/feedback'
 
-const featured = featuredData as Product[]
+const featured = featuredData as unknown as Product[]
 const imageBase = import.meta.env.BASE_URL + 'images/'
-const feedback = [
-  { name: 'Rajalaxmi', summary: 'Found the fitted sheet soft and lightweight, with a smooth feel.' },
-  { name: 'Megha', summary: 'Liked how soft and comfortable the fabric felt against the skin.' },
-  { name: 'Rubi', summary: 'Found the fitted sheet breathable in humid Mumbai weather and liked the snug fit.' },
-]
 
 const collectionStories = [
   { label: 'Satin', asset: 'story', alt: 'Soft folds of mauve and ivory fabric', title: 'A little more', emphasis: 'luxurious.',
@@ -99,7 +94,7 @@ export default function Home() {
       <Reveal>
         <div className="section-heading">
           <div><p className="eyebrow">Customer feedback</p><h2 id="feedback-title">From Sleepino bedrooms.</h2></div>
-          <a className="text-link" href={storeUrl}>Read reviews on Sleepino</a>
+          <Link className="text-link" to="/reviews">Read customer feedback</Link>
         </div>
         <div className="review-grid">
           {feedback.map((review) => <article key={review.name}><span className="review-mark" aria-hidden="true">✳</span><p>{review.summary}</p><h3>{review.name} <span>· Fitted sheet review</span></h3></article>)}

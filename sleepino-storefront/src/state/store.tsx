@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { productName, type Product, type Variant } from '../data/catalog'
+import { productName, variantLimit, type Product, type Variant } from '../data/catalog'
 
 export interface Selection {
-  product: Pick<Product, 'id' | 'category' | 'title' | 'color' | 'price' | 'url' | 'compareAt' | 'material'>
+  product: Pick<Product, 'id' | 'category' | 'title' | 'color' | 'price' | 'url' | 'compareAt' | 'material' | 'images' | 'sku'>
   variant: Variant
   quantity: number
 }
@@ -14,6 +14,7 @@ interface Store {
   message: string
   add: (product: Product, variant: Variant, quantity: number) => void
   changeQuantity: (id: string, quantity: number) => void
+  clearBag: () => void
   toggleSaved: (product: Selection['product']) => void
 }
 
@@ -32,8 +33,8 @@ function readStorage(): Pick<Store, 'bag' | 'saved'> {
   }
 }
 
-const snapshot = ({ id, title, category, color, price, url, compareAt, material }: Selection['product']) =>
-  ({ id, title, category, color, price, url, compareAt, material })
+const snapshot = ({ id, title, category, color, price, url, compareAt, material, images, sku }: Selection['product']) =>
+  ({ id, title, category, color, price, url, compareAt, material, images, sku })
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [persisted, setPersisted] = useState(readStorage)
@@ -56,12 +57,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     count: bag.reduce((count, line) => count + line.quantity, 0),
     message,
     add(product, variant, quantity) {
-      if (!variant.available) return
+      if (!variant.available || quantity < 1 || variantLimit(variant) < 1) return
       setPersisted((previous) => {
         const match = previous.bag.find((line) => line.variant.id === variant.id)
         const next = match
-          ? previous.bag.map((line) => line === match ? { ...line, quantity: Math.min(99, line.quantity + quantity) } : line)
-          : [...previous.bag, { product: snapshot(product), variant, quantity }]
+          ? previous.bag.map((line) => line === match ? { product: snapshot(product), variant, quantity: Math.min(variantLimit(variant), line.quantity + quantity) } : line)
+          : [...previous.bag, { product: snapshot(product), variant, quantity: Math.min(variantLimit(variant), quantity) }]
         return { ...previous, bag: next }
       })
       setMessage(productName(product) + ' added to your bag.')
@@ -69,10 +70,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     changeQuantity(id, quantity) {
       setPersisted((previous) => ({
         ...previous,
-        bag: previous.bag.map((line) => line.variant.id === id ? { ...line, quantity: Math.min(99, quantity) } : line)
+        bag: previous.bag.map((line) => line.variant.id === id ? { ...line, quantity: Math.min(variantLimit(line.variant), quantity) } : line)
           .filter((line) => line.quantity > 0),
       }))
     },
+    clearBag() { setPersisted((previous) => ({ ...previous, bag: [] })) },
     toggleSaved(product) {
       const alreadySaved = saved.some((item) => item.id === product.id)
       setPersisted((previous) => {

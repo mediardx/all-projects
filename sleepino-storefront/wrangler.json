@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sleepino-storefront-app",
+  "main": "./cloudflare/worker.ts",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "containers": [{
+    "class_name": "StorefrontContainer",
+    "scheduling_policy": "durable_object",
+    "images": { "base": { "dockerfile": "./Dockerfile", "build_context": "." } }
+  }],
+  "durable_objects": {
+    "bindings": [{ "name": "STOREFRONT", "class_name": "StorefrontContainer" }]
+  },
+  "exports": {
+    "StorefrontContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "vars": { "MONGODB_DB": "sleepino" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}

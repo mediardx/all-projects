@@ -1,0 +1,21 @@
+.checkout-form { display: grid; gap: 16px; max-width: 650px; align-content: start; }
+.checkout-form h2, .receipt h2 { font-family: var(--font-editorial); font-size: 1.8rem; }
+.checkout-form label { display: grid; gap: 6px; font-weight: 600; }
+.checkout-form input, .checkout-form textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--color-line, #b4a7aa); border-radius: 5px; background: white; color: #281d27; font: inherit; }
+.checkout-form .button { justify-self: start; }
+.checkout-form a, .order-note a { text-decoration: underline; }
+.form-error { color: #a21c30; }
+.receipt ul { display: grid; gap: 12px; margin-block: 20px; }
+.receipt li { display: flex; justify-content: space-between; gap: 12px; }
+.order-status { font-weight: 600; }
+.order-note { margin-block: 20px; }
+.order-note code { display: block; overflow-wrap: anywhere; margin-block: 10px; }
+.management-heading, .product-reviews h2 { margin-block: 28px 12px; }
+.management-card { border: 1px solid #c9bfc2; border-radius: 8px; padding: 18px; margin-block: 12px; }
+.management-card h3 { font-weight: 700; }
+.management-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 12px; }
+.product-reviews .checkout-form { margin-top: 20px; }
+.checkout-form select { padding: 11px; border: 1px solid #b4a7aa; border-radius: 5px; }
+.deposit-picker { border: 1px solid var(--color-line); padding: 16px; display: grid; gap: 10px; }
+.deposit-picker legend { font-weight: 700; padding-inline: 5px; }
+.deposit-picker input[type="range"] { padding: 0; accent-color: var(--color-wine); }

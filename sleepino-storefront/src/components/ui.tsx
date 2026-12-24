@@ -52,6 +52,6 @@ export function Empty({ title, children }: { title: string; children: ReactNode 
 export function CatalogError({ retry }: { retry: () => void }) {
   return <Empty title="The catalog is temporarily unavailable.">
     <button type="button" className="button button-primary" onClick={retry}>Try again</button>{' '}
-    <a className="text-link" href="https://sleepino.in/">Visit Sleepino</a>
+    <Link className="text-link" to="/contact">Contact support</Link>
   </Empty>
 }

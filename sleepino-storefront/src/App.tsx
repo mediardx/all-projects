@@ -9,11 +9,15 @@ import { policies } from './data/store'
 import Home from './pages/Home'
 import { StoreProvider, useStore } from './state/store'
 
+const Reviews = lazy(() => import('./pages/Reviews').then((module) => ({ default: module.Reviews })))
+const StoreManagement = lazy(() => import('./pages/StoreManagement'))
+const CatalogUpload = lazy(() => import('./pages/CatalogUpload'))
 const Shop = lazy(() => import('./pages/Shop'))
 const Collections = lazy(() => import('./pages/Collections'))
 const Product = lazy(() => import('./pages/Product'))
 const Bag = lazy(() => import('./pages/Commerce').then((module) => ({ default: module.Bag })))
-const Orders = lazy(() => import('./pages/Commerce').then((module) => ({ default: module.Orders })))
+const Checkout = lazy(() => import('./pages/Checkout').then((module) => ({ default: module.Checkout })))
+const Orders = lazy(() => import('./pages/Checkout').then((module) => ({ default: module.Orders })))
 const Saved = lazy(() => import('./pages/Commerce').then((module) => ({ default: module.Saved })))
 const About = lazy(() => import('./pages/Support').then((module) => ({ default: module.About })))
 const Contact = lazy(() => import('./pages/Support').then((module) => ({ default: module.Contact })))
@@ -67,6 +71,12 @@ function Storefront() {
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route index element={<Home />} />
+            <Route path="admin/orders" element={<StoreManagement />} />
+            <Route path="reviews" element={<Reviews />} />
+            <Route path="admin/products" element={<CatalogUpload />} />
+            <Route path="featured/all-products" element={<Navigate replace to="/shop" />} />
+            <Route path="featured/new-arrivals" element={<Navigate replace to="/shop?sort=new" />} />
+            <Route path="featured/best-sellers" element={<Navigate replace to="/shop/spotlight" />} />
             <Route path="collections" element={<Collections />} />
             <Route path="shop" element={<Shop />} />
             <Route path="shop/:collection" element={<Shop />} />
@@ -76,7 +86,7 @@ function Storefront() {
             <Route path=":slug/collection/:id" element={<OriginalCollection />} />
             <Route path="saved" element={<Saved />} />
             <Route path="bag" element={<Bag />} />
-            <Route path="checkout" element={<Bag checkout />} />
+            <Route path="checkout" element={<Checkout />} />
             <Route path="orders" element={<Orders />} />
             <Route path="about-us" element={<About />} />
             <Route path="contact" element={<Contact />} />

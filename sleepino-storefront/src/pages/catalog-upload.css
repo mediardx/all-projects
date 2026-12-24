@@ -1,0 +1,26 @@
+.catalog-upload { max-width: 1080px; }
+.upload-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(14px, 3vw, 34px); }
+.template-panel, .upload-form, .upload-feedback { padding: clamp(17px, 3vw, 36px); border: 1px solid var(--color-line); background: var(--color-white-paper); }
+.template-panel { background: var(--color-petal); color: var(--color-wine); }
+.template-panel > svg { margin-bottom: 12px; }
+.template-panel h2, .upload-form legend, .upload-feedback h2 { color: var(--color-wine); font: 2.1rem/1.12 var(--font-editorial); }
+.template-panel p { margin: 12px 0 17px; }
+.upload-form fieldset { display: grid; min-width: 0; }
+.upload-form legend { margin-bottom: 15px; }
+.upload-form label { font-weight: 600; padding: 6px 0 5px; }
+.upload-form input { min-width: 0; width: 100%; padding: 9px 10px; border: 1px solid var(--color-line); background: var(--color-paper); }
+.upload-form input[type="password"] { margin-bottom: 9px; }
+.upload-form input::file-selector-button { margin-right: 10px; padding-right: 9px; border-right: 1px solid var(--color-line); color: var(--color-wine); font-weight: 600; cursor: pointer; }
+.upload-form p, .upload-feedback p { color: var(--color-muted); margin-top: 9px; }
+.upload-form p { font-size: .875rem; }
+.upload-form button { width: fit-content; margin-top: 16px; }
+.upload-feedback { margin-top: 18px; }
+.upload-problem { border-color: var(--color-rose); }
+.upload-problem ul { display: grid; gap: 4px; margin-top: 9px; padding-left: 1.25rem; list-style: disc; overflow-wrap: anywhere; }
+.upload-success h2 { display: flex; gap: 9px; align-items: center; }
+.upload-success .text-link { display: inline-block; margin-top: 8px; }
+.upload-table-wrap { margin-top: 14px; overflow-x: auto; }
+.upload-table-wrap table { width: 100%; min-width: 365px; text-align: left; font-size: .9rem; }
+.upload-table-wrap th, .upload-table-wrap td { padding: 8px; border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.upload-table-wrap th { background: var(--color-petal); color: var(--color-wine); }
+@media (max-width: 670px) { .upload-layout { grid-template-columns: minmax(0, 1fr); } }
