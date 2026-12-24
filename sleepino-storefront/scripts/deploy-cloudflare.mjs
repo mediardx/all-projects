@@ -14,8 +14,10 @@ if (!existingSecrets) {
 
 const configPath = 'wrangler.production.local.json'
 if (production) {
-  config.workers_dev = false
-  config.routes = [{ pattern: 'sleepino.in/*', zone_name: 'sleepino.in' }]
+  config.routes = [
+    { pattern: 'sleepino.in/*', zone_name: 'sleepino.in' },
+    { pattern: 'www.sleepino.in/*', zone_name: 'sleepino.in' },
+  ]
   await writeFile(new URL('../' + configPath, import.meta.url), JSON.stringify(config, null, 2), { flag: 'wx', mode: 0o600 })
 }
 try {

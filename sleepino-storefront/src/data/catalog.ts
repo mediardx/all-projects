@@ -50,7 +50,7 @@ export function invalidateCatalog() {
 
 async function fetchCatalog() {
   const base = import.meta.env.BASE_URL
-  const live = await fetch(base + 'api/catalog', { signal: AbortSignal.timeout(3500) }).catch(() => null)
+  const live = await fetch(base + 'api/catalog', { signal: AbortSignal.timeout(15000) }).catch(() => null)
   if (live?.status === 503) throw new Error('The catalog database is unavailable.')
   if (live?.ok && live.headers.get('content-type')?.includes('application/json')) {
     return live.json() as Promise<Catalog>

@@ -77,11 +77,11 @@ function staffView(order: OrderDocument): StaffOrder {
   return { ...receipt(order), address: order.address, refundStatus: order.payment?.refundStatus }
 }
 
-export function createOrderRouter(db: Db | undefined, getProducts: () => Promise<Product[]>, requireStaff: RequestHandler, gateway: PaymentGateway = createRazorpayGateway()) {
+export function createOrderRouter(db: Db | undefined, getProducts: () => Promise<Product[]>, requireStaff: RequestHandler, gateway: PaymentGateway = createRazorpayGateway(), options: { shippingFee?: string; backgroundTasks?: boolean } = {}) {
   const router = Router()
   const inventory = db?.collection<Inventory>('inventory')
   const orders = db?.collection<OrderDocument>('orders')
-  const configuredFee = Number(process.env.SLEEPINO_SHIPPING_FEE_INR || 0)
+  const configuredFee = Number(options.shippingFee ?? process.env.SLEEPINO_SHIPPING_FEE_INR ?? 0)
   const shipping = Number.isFinite(configuredFee) && configuredFee >= 0 ? money(configuredFee) : 0
   const config: CheckoutConfig = { shipping, minimumDepositPercent, paymentAvailable: gateway.available && !!db }
   const limit = new Map<string, { count: number; reset: number }>()
@@ -251,7 +251,7 @@ export function createOrderRouter(db: Db | undefined, getProducts: () => Promise
       for (const order of expired) await release(order)
     } finally { sweeping = false }
   }
-  if (orders && gateway.available) {
+  if (options.backgroundTasks && orders && gateway.available) {
     const timer = setInterval(() => { void reconcile().catch(() => {}) }, 5 * 60_000)
     timer.unref()
   }

@@ -1,4 +1,4 @@
-import readWorkbook, { type CellValue, type Sheet as ExcelSheet, type SheetData } from 'read-excel-file/node'
+import readWorkbook, { type CellValue, type Sheet as ExcelSheet, type SheetData } from 'read-excel-file/universal-single-thread'
 import { categories, edits, officialId } from '../src/data/collections'
 import { importLimits, type ImportIssue, type WorkbookPreview } from '../src/data/importContract'
 import type { Product, Variant } from '../src/data/catalog'

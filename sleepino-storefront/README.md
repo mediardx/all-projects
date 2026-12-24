@@ -2,7 +2,7 @@
 
 A standalone React, TypeScript, Vite and MongoDB storefront. Public catalog images, product details and customer-care pages are served locally. Shopping, order tracking and staff workflows stay within this application.
 
-For Docker and Cloudflare deployment, see [CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md).
+For Cloudflare Free deployment, see [CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md).
 
 ## Local development
 

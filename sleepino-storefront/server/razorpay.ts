@@ -34,10 +34,12 @@ export function verifyHmac(secret: string, data: string | Buffer, signature: str
   return actual.length === expected.length && timingSafeEqual(expected, actual)
 }
 
-export function createRazorpayGateway(): PaymentGateway {
-  const keyId = process.env.RAZORPAY_KEY_ID?.trim() ?? ''
-  const secret = process.env.RAZORPAY_KEY_SECRET?.trim() ?? ''
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? ''
+export type PaymentEnvironment = Record<string, string | undefined>
+
+export function createRazorpayGateway(env: PaymentEnvironment = process.env): PaymentGateway {
+  const keyId = env.RAZORPAY_KEY_ID?.trim() ?? ''
+  const secret = env.RAZORPAY_KEY_SECRET?.trim() ?? ''
+  const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? ''
   const available = Boolean(keyId && secret && webhookSecret)
 
   async function call<T>(path: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
