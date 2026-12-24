@@ -6,3 +6,5 @@ dist
 .wrangler
 wrangler.production.local.json
 *.tsbuildinfo
+
+*.tmp

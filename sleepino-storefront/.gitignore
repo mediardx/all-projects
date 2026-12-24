@@ -9,3 +9,5 @@ dist/
 .cloudflare-secrets.json
 .wrangler/
 wrangler.production.local.json
+
+public/products/*.tmp
