@@ -1,0 +1,12 @@
+/* Gentle lift on product and category tiles. */
+.product-card, .category-card { transition: translate var(--slow) var(--ease-soft); }
+.product-card:hover, .category-card:hover { translate: 0 -5px; }
+.product-card img, .category-card img { transition: scale var(--slow) var(--ease-soft); }
+.product-card:hover img, .category-card:hover img { scale: 1.04; }
+.product-media, .category-media { overflow: hidden; border-radius: 10px; }
+
+/* The longer home headline needs a smaller size to stay on two or three lines. */
+.hero-copy h1 { font-size: clamp(2.9rem, 5.4vw, 5.6rem); line-height: .98; }
+
+/* Skip laying out and animating long sections until they are near the screen. */
+.voices, .faq { content-visibility: auto; contain-intrinsic-size: auto 700px; }

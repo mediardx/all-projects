@@ -1,0 +1,21 @@
+.best { padding-block: clamp(36px, 5vw, 70px); background: var(--color-petal); }
+.best header { text-align: center; margin-bottom: 26px; }
+.best h2 { color: var(--color-wine); font: clamp(2.6rem, 4.6vw, 4.2rem)/1 var(--font-editorial); }
+.best header p { margin-top: 6px; color: var(--color-muted); }
+.best-frame { position: relative; }
+.best-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.best-track > :first-child { margin-left: auto; }
+.best-track > :last-child { margin-right: auto; }
+.best-card { flex: 0 0 clamp(220px, 23%, 300px); scroll-snap-align: start; }
+.best-media { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: white; }
+.best-media a, .best-media img, .best-media picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+.best-badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border: 1px solid var(--color-wine); border-radius: 30px; background: var(--color-white-paper); color: var(--color-wine); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.best-add { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-wine); color: white; }
+.best-card h3 { margin-top: 12px; font-size: .95rem; font-weight: 500; line-height: 1.4; }
+.best-card .price { display: flex; gap: 8px; align-items: baseline; margin-top: 4px; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; font-size: .8rem; }
+.swatches button { width: 21px; height: 21px; border: 1px solid var(--color-line); border-radius: 4px; }
+.swatches button[aria-pressed="true"] { outline: 2px solid var(--color-wine); outline-offset: 2px; }
+.best-arrow { position: absolute; z-index: 2; top: 35%; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: white; color: var(--color-wine); box-shadow: 0 4px 14px #48252d33; }
+.best-prev { left: -16px; }
+.best-next { right: -16px; }

@@ -1,9 +1,11 @@
 import { useEffect, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronRight, MoonStar } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
+import { homeTitle, routeSchema, staticMeta } from '../data/pageMeta'
+import { siteUrl } from '../data/seo'
 
 export function Wordmark() {
-  return <Link to="/" className="wordmark" aria-label="Sleepino home"><MoonStar aria-hidden="true" /><span>sleepino<span className="wordmark-dot">.</span></span></Link>
+  return <Link to="/" className="wordmark" aria-label="Sleepino home"><span>Sleepino<span className="wordmark-dot">.</span></span></Link>
 }
 
 export function EditorialImage({ asset, alt, sizes = '(max-width: 600px) 48vw, 25vw', className, eager = false }: {
@@ -24,12 +26,42 @@ export function Breadcrumb({ items }: { items: Array<{ label: string; to?: strin
   </nav>
 }
 
-export function PageTitle({ title, description }: { title: string; description?: string }) {
+export function PageTitle({ title, description, path, jsonLd }: { title: string; description?: string; path?: string; jsonLd?: object | object[] }) {
+  const location = useLocation()
+  const route = path ?? location.pathname
+  const page = staticMeta[route]
+  const heading = !title ? homeTitle : (page?.title ?? title) + ' | Sleepino'
+  const summary = page?.description ?? description ?? staticMeta['/'].description
+  const canonical = siteUrl + route
+  const noindex = !page && !route.startsWith('/product/')
+  const schema = jsonLd ? [jsonLd].flat() : routeSchema(route)
+  const structuredData = JSON.stringify(schema)
+
   useEffect(() => {
-    document.title = title ? title + ' | Sleepino' : 'Sleepino | Good nights. Softer mornings.'
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-    if (meta) meta.content = description ?? 'Explore Sleepino bedding, from everyday cotton to silky satin and cosy comforters.'
-  }, [title, description])
+    // Replace whatever the Worker rendered for the first page load.
+    document.head.querySelectorAll('[data-ssr]').forEach((node) => node.remove())
+    document.title = heading
+    const set = (selector: string, value: string) => document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', value)
+    set('meta[name="description"]', summary)
+    set('meta[property="og:title"]', heading)
+    set('meta[property="og:description"]', summary)
+    set('meta[property="og:url"]', canonical)
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    robots.content = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1'
+    const link = document.createElement('link')
+    link.rel = 'canonical'
+    link.href = canonical
+    const scripts = (JSON.parse(structuredData) as object[]).map((item) => {
+      const script = document.createElement('script')
+      script.type = 'application/ld+json'
+      script.textContent = JSON.stringify(item)
+      return script
+    })
+    const added = [robots, link, ...scripts]
+    document.head.append(...added)
+    return () => added.forEach((node) => node.remove())
+  }, [heading, summary, canonical, noindex, structuredData])
   return null
 }
 

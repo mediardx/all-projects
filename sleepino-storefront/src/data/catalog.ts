@@ -44,8 +44,25 @@ export interface Catalog {
 
 let cache: { until: number; request: Promise<Catalog> } | undefined
 
+let homeCache: { until: number; request: Promise<Catalog> } | undefined
+
 export function invalidateCatalog() {
   cache = undefined
+  homeCache = undefined
+}
+
+/** A few products for the home page. Falls back to the full list if the short one is not available. */
+export function loadHomeCatalog() {
+  if (cache && cache.until > Date.now()) return cache.request
+  if (homeCache && homeCache.until > Date.now()) return homeCache.request
+  const request = fetch(import.meta.env.BASE_URL + 'api/catalog/home', { signal: AbortSignal.timeout(8000) })
+    .then((response) => {
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('No short list.')
+      return response.json() as Promise<Catalog>
+    })
+    .catch(() => loadCatalog())
+  homeCache = { until: Date.now() + 30_000, request }
+  return request
 }
 
 async function fetchCatalog() {

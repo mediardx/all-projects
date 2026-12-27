@@ -5,8 +5,10 @@ import { Dialog } from '../components/Dialog'
 import { Breadcrumb, CatalogError, Empty, Loading, PageTitle } from '../components/ui'
 import { ProductCard } from '../components/ProductCard'
 import { ProductPhoto } from '../components/ProductPhoto'
+import { DeliveryCheck, RatingSummary, SleepAdvice } from '../components/product/ProductExtras'
 import { categories, shopPath } from '../data/collections'
 import { priceText, productName, productPath, variantLimit, type Product } from '../data/catalog'
+import { breadcrumbJsonLd, productJsonLd, productSeo } from '../data/seo'
 import { contact } from '../data/store'
 import { useCatalog } from '../data/useCatalog'
 import { ProductReviews } from './Reviews'
@@ -21,15 +23,19 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
   const [photo, setPhoto] = useState<string>()
   const [quantity, setQuantity] = useState(1)
   const [gallery, setGallery] = useState(false)
+  const [ratings, setRatings] = useState<number[]>([])
   const variant = product.variants.find((item) => item.id === selection)
   const { add, saved, toggleSaved } = useStore()
   const selectedPrice = variant?.price ?? product.price
   const compareAt = variant?.compareAt ?? product.compareAt
   const name = productName(product)
+  const seo = productSeo(product)
   const isSaved = saved.some((item) => item.id === product.id)
   const images = [...new Set([variant?.image, ...(product.images ?? [])].filter((image): image is string => !!image))]
   const photoUrl = photo ?? images[0]
   const activeColour = variant?.color || product.color
+  // Describes what is pictured, rather than repeating the product title.
+  const pictured = [activeColour, product.material.toLowerCase(), category?.name.toLowerCase() ?? 'bedding'].filter(Boolean).join(' ')
   const helpMessage = 'Hello Sleepino, could you help me with ' + name + '? ' + (variant?.sku || product.sku || '')
   const quantityLimit = variant ? variantLimit(variant) : 0
   const related = otherProducts.filter((item) => item.id !== product.id && item.category === product.category)
@@ -39,24 +45,27 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
   const relatedItems = [...new Map([...similar, ...related].map((item) => [item.id, item])).values()].slice(0, 4)
 
   return <div className="shell route-shell">
-    <PageTitle title={name} description={product.description || product.title} />
+    <PageTitle title={seo.title} description={seo.metaDescription} path={productPath(product)} jsonLd={[productJsonLd(product, ratings), breadcrumbJsonLd([
+      ['Home', '/'], ['Shop', '/shop'], ...(category ? [[category.name, shopPath(category.id)] as [string, string]] : []), [seo.title, productPath(product)],
+    ])]} />
     <Breadcrumb items={[{ label: 'Shop', to: '/shop' }, ...(category ? [{ label: category.name, to: shopPath(category.id) }] : []), { label: name }]} />
     <div className="product-detail">
       <figure>
         <button className="detail-photo" type="button" aria-label={photoUrl ? "Enlarge product photo" : "Enlarge editorial image"} onClick={(event) => { event.currentTarget.focus(); setGallery(true) }}>
-          <ProductPhoto product={product} src={photoUrl} sizes="(max-width: 760px) 92vw, 49vw" eager />
+          <ProductPhoto product={product} src={photoUrl} alt={pictured + ', main product photo'} sizes="(max-width: 760px) 92vw, 49vw" eager />
           <span className="icon-button zoom-button"><ZoomIn aria-hidden="true" size={22} /></span>
         </button>
         {!photoUrl && <figcaption className="image-note">Editorial illustration.</figcaption>}
         {images.length > 1 && <div className="product-thumbnails" role="group" aria-label="Product photos">
           {images.map((image, index) => <button key={image} className="product-thumbnail" type="button" aria-label={'View product photo ' + (index + 1)}
-            aria-pressed={photoUrl === image} onClick={() => setPhoto(image)}><ProductPhoto product={product} src={image} /></button>)}
+            aria-pressed={photoUrl === image} onClick={() => setPhoto(image)}><ProductPhoto product={product} src={image} alt={pictured + ', view ' + (index + 1) + ' of ' + images.length} /></button>)}
         </div>}
       </figure>
 
       <div className="product-detail-info">
         <p className="eyebrow">{category?.name ?? 'Sleepino bedding'}</p>
         <h1>{name}</h1>
+        <RatingSummary productId={product.id} onRatings={setRatings} />
         <p className="detail-price price"><span>{priceText(selectedPrice)}</span>{compareAt > selectedPrice && <del>{priceText(compareAt)}</del>}</p>
         {product.sku ? <p className="muted small">{variant?.available ? 'In stock' : 'Out of stock'}{variant?.sku && ' · SKU ' + variant.sku}</p> : <p className="muted small">Check availability before ordering.</p>}
         {activeColour && <p className="detail-color"><strong>Colour</strong> {activeColour}</p>}
@@ -81,13 +90,14 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
           <button className="button button-primary" type="button" disabled={!variant?.available} onClick={() => { if (variant) add(product, variant, quantity) }}>{variant?.available ? 'Add to bag' : 'Unavailable'}</button>
           <button type="button" className="icon-button detail-save" aria-pressed={isSaved} aria-label={isSaved ? 'Remove from saved items' : 'Save this product'} onClick={() => toggleSaved(product)}><Heart size={22} aria-hidden="true" fill={isSaved ? 'currentColor' : 'none'} /></button>
         </div>
+        <DeliveryCheck />
         <div className="product-guidance">
           <Link to="/shipping-policy"><Truck size={19} aria-hidden="true" /> Delivery across India</Link>
           <a href={contact.whatsapp + '?text=' + encodeURIComponent(helpMessage)}><MessageCircle size={19} aria-hidden="true" /> Ask Sleepino about this item</a>
         </div>
         <div className="detail-accordions">
           <details open><summary>Product information</summary>
-          {(product.description || !product.sku) && <p>{product.description || product.title}</p>}
+          {(seo.description || !product.sku) && <p>{seo.description || product.title}</p>}
           <dl>
             <dt>Brand</dt><dd>{product.brand ?? 'Sleepino'}</dd>
             {product.material && <><dt>Material</dt><dd>{product.material}</dd></>}
@@ -109,8 +119,9 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
       <div className="section-heading"><h2 id="related-title">More to explore.</h2>{category && <Link className="text-link" to={shopPath(category.id)}>Shop {category.name.toLowerCase()}</Link>}</div>
       <div className="product-grid">{relatedItems.map((item) => <ProductCard key={item.id} product={item} />)}</div>
     </section>}
-    <ProductReviews productId={product.id} />
-    {gallery && <Dialog title={photoUrl ? "Product photo" : "Editorial image"} onClose={() => setGallery(false)}><div className="gallery-image"><ProductPhoto product={product} src={photoUrl} alt={name} sizes="550px" eager /></div></Dialog>}
+    <SleepAdvice />
+    <div id="reviews"><ProductReviews productId={product.id} /></div>
+    {gallery && <Dialog title={photoUrl ? "Product photo" : "Editorial image"} onClose={() => setGallery(false)}><div className="gallery-image"><ProductPhoto product={product} src={photoUrl} alt={pictured + ', enlarged photo'} sizes="550px" eager /></div></Dialog>}
   </div>
 }
 

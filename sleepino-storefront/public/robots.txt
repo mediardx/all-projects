@@ -1,2 +1,9 @@
+# Search and AI crawlers are welcome on public pages.
 User-agent: *
-Disallow:
+Disallow: /admin/
+Disallow: /checkout
+Disallow: /bag
+Disallow: /orders
+Disallow: /saved
+
+Sitemap: https://sleepino.in/sitemap.xml

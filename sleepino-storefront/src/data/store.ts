@@ -13,3 +13,14 @@ export const policies = [
   { slug: 'privacy-policy', name: 'Privacy policy' },
   { slug: 'terms-and-conditions', name: 'Terms of service' },
 ] as const
+
+// Only list a marketplace where Sleepino really sells.
+export const marketplaces = [
+  { name: 'Amazon', url: 'https://www.amazon.in/s?rh=p_6:A2SHE96S94C2CM' },
+]
+
+// A real person who has agreed, in writing, to be quoted. Leave null otherwise.
+export const sleepExpert: { name: string; credentials: string; quote: string; photo: string } | null = null
+
+// Product IDs for the home page Bestsellers row, in order. Empty uses the catalog's spotlight list.
+export const bestSellerIds: string[] = []

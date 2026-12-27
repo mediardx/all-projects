@@ -1,0 +1,21 @@
+# Sleepino
+
+> Indian online bedding store based in Indore, Madhya Pradesh. Bed sheets, fitted sheets, comforters, dohars, pillow covers, bed skirts, pillows, duvet covers and curtains in cotton, microfiber and satin, delivered across India.
+
+## Shop
+- [Bed sheets](https://sleepino.in/shop/sheets)
+- [Fitted sheets](https://sleepino.in/shop/fitted)
+- [Comforters and dohars](https://sleepino.in/shop/comforters)
+- [Pillow covers](https://sleepino.in/shop/pillows)
+- [Bed skirts](https://sleepino.in/shop/skirts)
+- [Pillows, duvet covers and curtains](https://sleepino.in/shop/more)
+
+## Buying facts
+- Orders ship within two business days when in stock; delivery takes 4 to 9 days.
+- Payment: online deposit of at least 10% with the balance as cash on delivery, or pay in full online (Razorpay).
+- Returns apply to eligible products only, usually within 3 days, unused and with tags.
+
+## Help
+- [Shipping policy](https://sleepino.in/shipping-policy)
+- [Return policy](https://sleepino.in/return-policy)
+- [Contact](https://sleepino.in/contact): +91 88786 48790, textilekhatri@gmail.com

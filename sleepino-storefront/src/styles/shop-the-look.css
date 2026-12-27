@@ -1,0 +1,31 @@
+.look { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(260px, 1fr); border: 1px solid var(--color-line); border-radius: 14px; overflow: hidden; background: var(--color-white-paper); }
+.look-photo { position: relative; align-self: center; }
+.look-frame { position: relative; }
+.look-frame img { display: block; width: 100%; height: auto; }
+.look-spot { position: absolute; translate: -50% -50%; width: 34px; height: 34px; border-radius: 50%; background: var(--color-white-paper); color: var(--color-wine); font-weight: 600; box-shadow: 0 0 0 6px #fffdf966; transition: background var(--fast), color var(--fast); }
+.look-spot[aria-expanded="true"] { background: var(--color-wine); color: var(--color-white-paper); animation: none; }
+.look-spot { animation: spot 2s ease-in-out infinite; }
+@keyframes spot { 50% { box-shadow: 0 0 0 13px #fffdf933; } }
+
+.look-card { position: absolute; z-index: 3; display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 14px; width: min(350px, 92%); padding: 14px; border-radius: 16px; background: var(--color-white-paper); box-shadow: 0 20px 45px #00000055; animation: spot-in var(--fast) var(--ease-soft); }
+@keyframes spot-in { from { opacity: 0; transform: translateY(10px); } }
+.look-card-photo img { width: 108px; height: 100%; object-fit: cover; border-radius: 10px; }
+.look-card-title { display: block; padding-right: 22px; color: var(--color-wine); font-size: .875rem; font-weight: 600; line-height: 1.35; }
+.look-card .price { display: flex; gap: 8px; margin-block: 4px 8px; }
+.look-card select { width: 100%; margin-bottom: 8px; padding: 7px; border: 1px solid var(--color-line); border-radius: 8px; background: white; font-size: .78rem; }
+.look-card .button { width: 100%; }
+.look-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-petal); color: var(--color-wine); }
+.look-list { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+.look-list li { display: grid; grid-template-columns: 26px 62px minmax(0, 1fr); align-items: center; gap: 11px; padding: 8px; border-radius: 10px; }
+.look-list li[data-active] { background: var(--color-petal); }
+.look-number { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-wine); color: white; font-size: .75rem; }
+.look-list img { width: 62px; height: 62px; object-fit: cover; border-radius: 8px; }
+.look-list a { color: var(--color-wine); font-size: .875rem; font-weight: 600; line-height: 1.35; }
+.look-list a strong { display: block; color: var(--color-muted); font-weight: 500; }
+.look-list .button { margin-top: auto; }
+
+@media (max-width: 760px) {
+  .look { grid-template-columns: 1fr; }
+  /* The photo is too short to hold the card on phones, so it sits underneath. */
+  .look-card { position: relative; inset: auto !important; translate: none !important; width: auto; margin: 10px; box-shadow: 0 6px 20px #00000026; }
+}

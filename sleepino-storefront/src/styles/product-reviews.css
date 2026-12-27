@@ -1,0 +1,17 @@
+.review-banner { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3vw, 40px); overflow: hidden; padding-right: clamp(18px, 3vw, 40px); border-radius: 20px; background: linear-gradient(110deg, var(--color-wine), #6b3540); color: var(--color-white-paper); }
+.review-banner img { width: 100%; height: 100%; min-height: 150px; max-height: 170px; object-fit: cover; }
+.review-banner .eyebrow { color: #e7ac9f; }
+.review-banner h2 { margin-block: 4px; font: clamp(1.8rem, 3vw, 2.8rem)/1.05 var(--font-editorial); }
+.review-banner p:last-child { font-size: .875rem; opacity: .8; }
+.review-banner .button { background: var(--color-white-paper); color: var(--color-wine); border-radius: 40px; white-space: nowrap; }
+.product-reviews .review-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: none; margin-top: 16px; padding: 22px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-white-paper); }
+.review-form .review-wide { grid-column: 1 / -1; }
+.review-form .button { justify-self: start; }
+.product-reviews .review-grid { margin-top: 20px; }
+
+@media (max-width: 760px) {
+  .review-banner { grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 0 0 22px; text-align: center; }
+  .review-banner img { max-height: 130px; min-height: 130px; }
+  .review-banner > div { padding-inline: 18px; }
+  .product-reviews .review-form { grid-template-columns: 1fr; }
+}

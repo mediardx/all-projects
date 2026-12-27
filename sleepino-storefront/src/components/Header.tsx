@@ -1,35 +1,35 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { categories, shopPath } from '../data/collections'
 import { useStore } from '../state/store'
 import { Dialog } from './Dialog'
+import { MenuTiles } from './layout/MenuTiles'
 import { Wordmark } from './ui'
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [shopOpen, setShopOpen] = useState(false)
-  const navigation = useRef<HTMLDivElement>(null)
-  const shopButton = useRef<HTMLButtonElement>(null)
+  const [openMenu, setOpenMenu] = useState<string>()
   const { count } = useStore()
+  const [drawerGroup, setDrawerGroup] = useState<string>()
+  const { pathname } = useLocation()
 
+  useEffect(() => setOpenMenu(undefined), [pathname])
   useEffect(() => {
-    if (!shopOpen) return
-    function outside(event: PointerEvent) {
-      if (!navigation.current?.contains(event.target as Node)) setShopOpen(false)
-    }
+    if (!openMenu) return
     function keyboard(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      setShopOpen(false)
-      shopButton.current?.focus()
+      if (event.key === 'Escape') setOpenMenu(undefined)
     }
-    document.addEventListener('pointerdown', outside)
+    function outside(event: PointerEvent) {
+      if (!(event.target as Element).closest('.mega-nav')) setOpenMenu(undefined)
+    }
     document.addEventListener('keydown', keyboard)
+    document.addEventListener('pointerdown', outside)
     return () => {
-      document.removeEventListener('pointerdown', outside)
       document.removeEventListener('keydown', keyboard)
+      document.removeEventListener('pointerdown', outside)
     }
-  }, [shopOpen])
+  }, [openMenu])
 
   return <>
     <header className="site-header">
@@ -37,18 +37,16 @@ export function Header() {
       <div className="shell header-inner">
         <button type="button" className="icon-button mobile-menu" aria-label="Open navigation" onClick={(event) => { event.currentTarget.focus(); setMobileOpen(true) }}><Menu aria-hidden="true" size={24} /></button>
         <Wordmark />
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          <div ref={navigation} className="shop-menu">
-            <button ref={shopButton} aria-expanded={shopOpen} aria-controls="shop-menu" type="button" onClick={() => setShopOpen(!shopOpen)}>Shop <ChevronDown aria-hidden="true" size={14} /></button>
-            {shopOpen && <div id="shop-menu" className="shop-popover">
-              <Link to="/shop" onClick={() => setShopOpen(false)} className="shop-menu-all">Shop all bedding</Link>
-              {categories.map((category) => <Link key={category.id} to={shopPath(category.id)} onClick={() => setShopOpen(false)}>{category.name}</Link>)}
-              <Link to="/shop/premium" onClick={() => setShopOpen(false)}>Premium collection</Link>
-            </div>}
-          </div>
-          <NavLink to="/shop/sheets">Bed sheets</NavLink>
-          <NavLink to="/shop/comforters">Comforters</NavLink>
-          <NavLink to="/about-us">Our story</NavLink>
+        <nav className="desktop-nav mega-nav" aria-label="Primary navigation" onMouseLeave={() => setOpenMenu(undefined)}>
+          <NavLink to="/shop" end onMouseEnter={() => setOpenMenu(undefined)}>Shop all</NavLink>
+          {categories.map((category) => <div className="mega-item" key={category.id} onMouseEnter={() => setOpenMenu(category.id)}
+            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(undefined) }}>
+            <NavLink to={shopPath(category.id)} onClick={() => setOpenMenu(undefined)}>{category.id === 'more' ? 'More' : category.name}</NavLink>
+            <button type="button" aria-label={'Show ' + category.name + ' menu'} aria-expanded={openMenu === category.id}
+              onClick={() => setOpenMenu(openMenu === category.id ? undefined : category.id)}><ChevronDown aria-hidden="true" size={14} /></button>
+            {openMenu === category.id && <div className="mega-panel"><MenuTiles category={category} onSelect={() => setOpenMenu(undefined)} /></div>}
+          </div>)}
+          <NavLink to="/about-us" onMouseEnter={() => setOpenMenu(undefined)}>Our story</NavLink>
         </nav>
         <nav className="header-actions" aria-label="Shopping tools">
           <Link to="/search" className="icon-button" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
@@ -61,7 +59,10 @@ export function Header() {
     {mobileOpen && <Dialog title="Explore Sleepino" onClose={() => setMobileOpen(false)}>
       <nav className="drawer-links" aria-label="Mobile navigation">
         <Link to="/shop" onClick={() => setMobileOpen(false)}>Shop all bedding</Link>
-        {categories.map((category) => <Link key={category.id} to={shopPath(category.id)} onClick={() => setMobileOpen(false)}>{category.name}</Link>)}
+        {categories.map((category) => <details className="drawer-group" name="drawer" key={category.id} onToggle={(event) => setDrawerGroup(event.currentTarget.open ? category.id : undefined)}>
+          <summary>{category.name}</summary>
+          {drawerGroup === category.id && <MenuTiles category={category} onSelect={() => setMobileOpen(false)} />}
+        </details>)}
         <Link to="/shop/premium" onClick={() => setMobileOpen(false)}>Premium collection</Link>
         <Link to="/about-us" onClick={() => setMobileOpen(false)}>Our story</Link>
         <Link to="/saved" onClick={() => setMobileOpen(false)}>Saved items</Link>

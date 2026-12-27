@@ -2,6 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
 import type { Db } from 'mongodb'
 import type { Catalog } from '../src/data/catalog'
+import { pageMeta, sitemapXml, type Rating } from '../src/data/pageMeta'
+import { homeCatalog } from '../src/data/homeCatalog'
 import { workbookMaxBytes, workbookType, type WorkbookResult } from '../src/data/importContract'
 import { createOrderRouter } from './orders'
 import { createRazorpayGateway, type PaymentEnvironment } from './razorpay'
@@ -82,10 +84,49 @@ export function createStorefrontApp(options: AppOptions) {
     })
   }
 
+  // Search engines and link previews: read by the Worker, which refuses these paths from outside.
+  let seoCache: { until: number; products: Catalog['products'] } | undefined
+  async function seoProducts() {
+    if (seoCache && seoCache.until > Date.now()) return { products: seoCache.products, complete: true }
+    try {
+      const products = await getProducts()
+      seoCache = { until: Date.now() + 60_000, products }
+      return { products, complete: true }
+    } catch { return { products: snapshot.products, complete: false } }
+  }
+
+  app.get('/api/internal/page-meta', async (request, response) => {
+    const path = typeof request.query.path === 'string' ? request.query.path.slice(0, 300) : '/'
+    const { products, complete } = await seoProducts()
+    const id = path.match(/^\/product\/([^/]+)/)?.[1]
+    const reviews = id && db && complete
+      ? await db.collection<Rating & { productId: string; approved: boolean }>('reviews')
+        .find({ productId: id, approved: true }).sort({ createdAt: -1 }).limit(100).toArray().catch(() => [])
+      : []
+    response.json(pageMeta(path, products, reviews, complete))
+  })
+
+  app.get('/api/internal/sitemap', async (_request, response) => {
+    const { products } = await seoProducts()
+    response.type('application/xml').send(sitemapXml(products))
+  })
+
+  app.get('/api/catalog/home', async (_request, response) => {
+    try {
+      const short = homeCatalog({ ...snapshot, products: await getProducts() })
+      response.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
+      return response.json(short)
+    } catch {
+      return response.status(503).json({ message: 'The live catalog database is unavailable.' })
+    }
+  })
+
   app.get('/api/catalog', async (_request, response) => {
     try {
       const products = await getProducts()
       const imported = products.filter((product) => product.id.startsWith('excel-')).map((product) => product.id)
+      // Repeat visits reuse the list for a minute. Checkout always re-reads prices on the server.
+      response.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
       return response.json({ ...snapshot, products, newArrivals: [...imported, ...snapshot.newArrivals] })
     } catch {
       return response.status(503).json({ message: 'The live catalog database is unavailable.' })

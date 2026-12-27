@@ -22,6 +22,18 @@
         document.head.appendChild(hero);
       }
     </script>
+    <script>
+      // The product list is the slowest request, so start it before the app's own code arrives.
+      const page = location.pathname.slice('%BASE_URL%'.length);
+      if (page === '' || page.startsWith('shop') || page.startsWith('product')) {
+        const catalog = document.createElement('link');
+        catalog.rel = 'preload';
+        catalog.as = 'fetch';
+        catalog.crossOrigin = 'anonymous';
+        catalog.href = '%BASE_URL%api/catalog' + (page === '' ? '/home' : '');
+        document.head.appendChild(catalog);
+      }
+    </script>
     <title>Sleepino | Good nights. Softer mornings.</title>
   </head>
   <body>

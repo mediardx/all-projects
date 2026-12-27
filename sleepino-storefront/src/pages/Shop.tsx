@@ -1,3 +1,4 @@
+import { Faq } from '../components/shared/Faq'
 import { useId, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
@@ -147,6 +148,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
 
       </> : <Empty title="No bedding found."><p>Try a different search or clear the selected filters.</p></Empty>}
     </>}
+    {collection && <Faq key={collection} page={collection} />}
     <div className="shop-live"><Link className="text-link" to="/collections">Browse all collections</Link><a className="text-link" href={contact.whatsapp}>Get help finding a product</a></div>
   </div>
 }

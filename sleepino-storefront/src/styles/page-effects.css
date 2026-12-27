@@ -1,0 +1,12 @@
+.scroll-progress { position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: 3px; transform-origin: left; background: linear-gradient(90deg, var(--color-rose), #ffa41c); }
+.floating-actions { position: fixed; z-index: 20; right: 18px; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.floating-actions button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-white-paper); color: var(--color-wine); box-shadow: 0 6px 18px #48252d33; }
+.floating-chat { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: white; box-shadow: 0 8px 22px #0000002e; }
+
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { display: block; animation: read linear; animation-timeline: scroll(); }
+  @keyframes read { from { transform: scaleX(0); } }
+}
+.floating-chat { transition: scale var(--fast); }
+.floating-chat:hover { scale: 1.08; }

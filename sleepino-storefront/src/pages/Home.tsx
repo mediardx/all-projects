@@ -2,14 +2,13 @@ import { Link } from 'react-router-dom'
 import { Feather, Headphones, Sparkle, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { EditorialImage, PageTitle } from '../components/ui'
-import { ProductCard } from '../components/ProductCard'
+import { MarketplaceTicker, ShopTheLook } from '../components/home/HomeExtras'
+import { Bestsellers } from '../components/home/Bestsellers'
+import { Testimonials } from '../components/home/Testimonials'
+import { Faq } from '../components/shared/Faq'
 import { Reveal } from '../components/Reveal'
-import { type Product } from '../data/catalog'
 import { categories, shopPath } from '../data/collections'
-import featuredData from '../data/featured.json'
-import { feedback } from '../data/feedback'
 
-const featured = featuredData as unknown as Product[]
 const imageBase = import.meta.env.BASE_URL + 'images/'
 
 const collectionStories = [
@@ -30,10 +29,10 @@ export default function Home() {
     <section className="shell hero-wrap" aria-labelledby="hero-title">
       <div className="hero">
         <div className="hero-copy">
-          <p className="eyebrow hero-kicker"><Sparkle size={15} aria-hidden="true" /> The art of resting well</p>
-          <h1 id="hero-title">Good nights.<br /><em>Softer mornings.</em></h1>
-          <p className="hero-description">Bedding you’ll look forward to coming home to. Find your favourite feel, from crisp cotton to silky satin.</p>
-          <Link className="button button-primary" to="/shop">Shop the collection</Link>
+          <p className="eyebrow hero-kicker"><Sparkle size={15} aria-hidden="true" /> Made in India · Delivered across India</p>
+          <h1 id="hero-title">Bed sheets so soft,<br /><em>you’ll rush home.</em></h1>
+          <p className="hero-description">Sheets, comforters and pillow covers from crisp cotton to silky satin, starting at ₹495.</p>
+          <Link className="button button-primary" to="/shop">Shop bestsellers &amp; more</Link>
         </div>
         <div className="hero-visual">
           <img src={imageBase + 'hero-960.webp'} srcSet={imageBase + 'hero-640.webp 640w, ' + imageBase + 'hero-960.webp 960w, ' + imageBase + 'hero-1440.webp 1440w'}
@@ -62,16 +61,9 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="spotlight section-space" aria-labelledby="spotlight-title">
-      <Reveal className="shell">
-        <div className="section-heading">
-          <div><p className="eyebrow">The Sleepino edit</p><h2 id="spotlight-title">In the spotlight.</h2></div>
-          <Link to="/shop/spotlight" className="text-link">View the spotlight collection</Link>
-        </div>
-        <div className="product-grid">{featured.map((product) => <ProductCard key={product.id} product={product} />)}</div>
-        <p className="image-note">Editorial imagery. See individual listings for product photos and availability.</p>
-      </Reveal>
-    </section>
+    <ShopTheLook />
+
+    <Bestsellers />
 
     <section className="shell section-space editorial-section" aria-labelledby="editorial-title">
       <Reveal className="editorial-feature">
@@ -90,16 +82,10 @@ export default function Home() {
       </Reveal>
     </section>
 
-    <section className="shell section-space review-section" aria-labelledby="feedback-title">
-      <Reveal>
-        <div className="section-heading">
-          <div><p className="eyebrow">Customer feedback</p><h2 id="feedback-title">From Sleepino bedrooms.</h2></div>
-          <Link className="text-link" to="/reviews">Read customer feedback</Link>
-        </div>
-        <div className="review-grid">
-          {feedback.map((review) => <article key={review.name}><span className="review-mark" aria-hidden="true">✳</span><p>{review.summary}</p><h3>{review.name} <span>· Fitted sheet review</span></h3></article>)}
-        </div>
-      </Reveal>
-    </section>
+    <MarketplaceTicker />
+
+    <Testimonials />
+
+    <div className="shell"><Faq page="home" /></div>
   </>
 }
