@@ -5,6 +5,7 @@ import { Dialog } from '../components/Dialog'
 import { Breadcrumb, CatalogError, Empty, Loading, PageTitle } from '../components/ui'
 import { ProductCard } from '../components/ProductCard'
 import { ProductPhoto } from '../components/ProductPhoto'
+import { RelatedReviews } from '../components/product/RelatedReviews'
 import { DeliveryCheck, RatingSummary, SleepAdvice } from '../components/product/ProductExtras'
 import { categories, shopPath } from '../data/collections'
 import { priceText, productName, productPath, variantLimit, type Product } from '../data/catalog'
@@ -51,15 +52,20 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
     <Breadcrumb items={[{ label: 'Shop', to: '/shop' }, ...(category ? [{ label: category.name, to: shopPath(category.id) }] : []), { label: name }]} />
     <div className="product-detail">
       <figure>
+        <div className="product-shots" data-thumbs={images.length > 1 || undefined}>
+        {images.length > 1 && <div className="product-thumbnails" role="group" aria-label="Product photos">
+          {images.map((image, index) => <button key={image} className="product-thumbnail" type="button" aria-label={'View product photo ' + (index + 1)}
+            aria-pressed={photoUrl === image} onClick={() => setPhoto(image)}><ProductPhoto product={product} src={image} alt={pictured + ', view ' + (index + 1) + ' of ' + images.length} /></button>)}
+        </div>}
+          <div className="product-main-shot">
         <button className="detail-photo" type="button" aria-label={photoUrl ? "Enlarge product photo" : "Enlarge editorial image"} onClick={(event) => { event.currentTarget.focus(); setGallery(true) }}>
           <ProductPhoto product={product} src={photoUrl} alt={pictured + ', main product photo'} sizes="(max-width: 760px) 92vw, 49vw" eager />
           <span className="icon-button zoom-button"><ZoomIn aria-hidden="true" size={22} /></span>
         </button>
         {!photoUrl && <figcaption className="image-note">Editorial illustration.</figcaption>}
-        {images.length > 1 && <div className="product-thumbnails" role="group" aria-label="Product photos">
-          {images.map((image, index) => <button key={image} className="product-thumbnail" type="button" aria-label={'View product photo ' + (index + 1)}
-            aria-pressed={photoUrl === image} onClick={() => setPhoto(image)}><ProductPhoto product={product} src={image} alt={pictured + ', view ' + (index + 1) + ' of ' + images.length} /></button>)}
-        </div>}
+          </div>
+        </div>
+        <RelatedReviews productId={product.id} category={product.category} />
       </figure>
 
       <div className="product-detail-info">

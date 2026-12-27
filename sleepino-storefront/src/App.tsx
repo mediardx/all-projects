@@ -9,6 +9,7 @@ import { policies } from './data/store'
 import Home from './pages/Home'
 import { StoreProvider, useStore } from './state/store'
 import { PageEffects } from './components/layout/PageEffects'
+import { Tilt } from './components/layout/Tilt'
 
 const Reviews = lazy(() => import('./pages/Reviews').then((module) => ({ default: module.Reviews })))
 const StoreManagement = lazy(() => import('./pages/StoreManagement'))
@@ -100,7 +101,7 @@ function Storefront() {
       <div className={message ? 'toast toast-visible' : 'toast'} role="status">{message && <><Check aria-hidden="true" size={19} /><span>{message}</span><Link to={message.includes('your bag') ? '/bag' : '/saved'}>{message.includes('your bag') ? 'View bag' : 'View saved'}</Link></>}</div>
     </main>
     <Footer />
-    <PageEffects />
+    <PageEffects /><Tilt />
   </>
 }
 

@@ -1,5 +1,6 @@
+import { Hero } from '../components/home/Hero'
 import { Link } from 'react-router-dom'
-import { Feather, Headphones, Sparkle, Truck } from 'lucide-react'
+import { Feather, Headphones, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { EditorialImage, PageTitle } from '../components/ui'
 import { MarketplaceTicker, ShopTheLook } from '../components/home/HomeExtras'
@@ -9,7 +10,6 @@ import { Faq } from '../components/shared/Faq'
 import { Reveal } from '../components/Reveal'
 import { categories, shopPath } from '../data/collections'
 
-const imageBase = import.meta.env.BASE_URL + 'images/'
 
 const collectionStories = [
   { label: 'Satin', asset: 'story', alt: 'Soft folds of mauve and ivory fabric', title: 'A little more', emphasis: 'luxurious.',
@@ -26,21 +26,7 @@ export default function Home() {
 
   return <>
     <PageTitle title="" />
-    <section className="shell hero-wrap" aria-labelledby="hero-title">
-      <div className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow hero-kicker"><Sparkle size={15} aria-hidden="true" /> Made in India · Delivered across India</p>
-          <h1 id="hero-title">Bed sheets so soft,<br /><em>you’ll rush home.</em></h1>
-          <p className="hero-description">Sheets, comforters and pillow covers from crisp cotton to silky satin, starting at ₹495.</p>
-          <Link className="button button-primary" to="/shop">Shop bestsellers &amp; more</Link>
-        </div>
-        <div className="hero-visual">
-          <img src={imageBase + 'hero-960.webp'} srcSet={imageBase + 'hero-640.webp 640w, ' + imageBase + 'hero-960.webp 960w, ' + imageBase + 'hero-1440.webp 1440w'}
-            sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1500px) 56vw, 790px" alt="Wine-coloured bedding and cream pillows in a sunlit bedroom"
-            width="1440" height="960" fetchPriority="high" />
-        </div>
-      </div>
-    </section>
+    <Hero />
 
     <div className="shell benefits" aria-label="Shopping with Sleepino">
       <div><Feather aria-hidden="true" size={22} /><span>Made in India</span></div>

@@ -1,0 +1,26 @@
+/* Site-wide depth and movement. CSS only, so pages stay light; off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cards, photos and banners lean towards the mouse (--rx and --ry are set by Tilt). */
+  .tilt-target { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out, translate var(--slow) var(--ease-soft), box-shadow .3s; }
+  .tilt-target:hover { box-shadow: 0 30px 45px -28px #48212c80; }
+
+  /* Each page arrives with a short lift. */
+  .route-shell { animation: page-in .5s var(--ease-soft) backwards; }
+  @keyframes page-in { from { opacity: 0; translate: 0 18px; } }
+
+  /* Home headline swings up line by line. */
+  .home-hero-copy > * { animation: swing-in .8s var(--ease-soft) backwards; transform-origin: 50% 100%; }
+  .home-hero-copy > :nth-child(2) { animation-delay: .1s; }
+  .home-hero-copy > :nth-child(3) { animation-delay: .2s; }
+  .home-hero-copy > :nth-child(4) { animation-delay: .3s; }
+  @keyframes swing-in { from { opacity: 0; transform: perspective(700px) rotateX(-55deg) translateY(24px); } }
+
+  /* Headings and cards tip up into place as they scroll into view. */
+  @supports (animation-timeline: view()) {
+    .product-grid, .collections-grid, .category-grid, .footer-scene ul { perspective: 1200px; }
+    main section h2, .product-card, .category-card, .contact-card, .footer-scene li, .editorial-feature, .look-card {
+      animation: tip-up linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; transform-origin: 50% 100%;
+    }
+    @keyframes tip-up { from { opacity: .15; rotate: x 28deg; scale: .9; } }
+  }
+}

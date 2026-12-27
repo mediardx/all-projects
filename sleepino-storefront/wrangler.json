@@ -16,6 +16,7 @@
   "exports": {
     "StorefrontContainer": { "type": "durable-object", "storage": "sqlite" }
   },
+  "ai": { "binding": "AI" },
   "vars": { "MONGODB_DB": "sleepino" },
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }

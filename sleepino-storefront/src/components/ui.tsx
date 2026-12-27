@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
@@ -65,11 +66,37 @@ export function PageTitle({ title, description, path, jsonLd }: { title: string;
   return null
 }
 
+// One photo per page; checkout and admin pages stay plain so nothing distracts.
+const heroPhotos: [RegExp, string][] = [
+  [/satin/, 'satin-white'], [/fitted/, 'fitted'], [/comforter|dohar/, 'comforters'], [/pillow/, 'pillows'], [/skirt/, 'skirts'],
+  [/shop\/(more|curtain|duvet)/, 'more'], [/sheet/, 'sheets'], [/^\/(shop|collections|search|featured)/, 'hero'],
+  [/^\/(reviews|saved|about)/, 'story'], [/^\/bag/, 'comforters'], [/^\/orders/, 'more'], [/^\/(contact|.*policy|terms)/, 'more'],
+]
+
+// Leans the banner towards the mouse. Touch screens and reduced-motion users keep it flat.
+function tilt(event: PointerEvent<HTMLElement>) {
+  const card = event.currentTarget
+  if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const box = card.getBoundingClientRect()
+  card.style.setProperty('--x', String((event.clientX - box.left) / box.width - .5))
+  card.style.setProperty('--y', String((event.clientY - box.top) / box.height - .5))
+}
+function level(event: PointerEvent<HTMLElement>) {
+  event.currentTarget.style.removeProperty('--x')
+  event.currentTarget.style.removeProperty('--y')
+}
+
 export function PageHeading({ title, eyebrow, children }: { title: string; eyebrow?: string; children?: ReactNode }) {
-  return <header className="page-heading">
-    {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-    <h1>{title}</h1>
-    {children && <div className="page-lead">{children}</div>}
+  const { pathname } = useLocation()
+  const photo = heroPhotos.find(([pattern]) => pattern.test(pathname))?.[1]
+  const images = import.meta.env.BASE_URL + 'images/'
+  return <header className={photo ? 'page-heading page-hero' : 'page-heading'} onPointerMove={photo ? tilt : undefined} onPointerLeave={photo ? level : undefined}>
+    <div className="page-hero-copy">
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {children && <div className="page-lead">{children}</div>}
+    </div>
+    {photo && <img src={images + photo + (photo === 'hero' ? '-960.webp' : '-840.webp')} alt="" width="840" height="560" fetchPriority="high" />}
   </header>
 }
 

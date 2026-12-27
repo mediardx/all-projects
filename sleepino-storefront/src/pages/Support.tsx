@@ -1,6 +1,6 @@
 import { Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { Breadcrumb, EditorialImage, PageHeading, PageTitle } from '../components/ui'
+import { Breadcrumb, PageHeading, PageTitle } from '../components/ui'
 import { contact, policies } from '../data/store'
 import policyContent from '../data/policyContent.json'
 
@@ -40,13 +40,11 @@ export function PolicyPage() {
 export function About() {
   return <div className="shell route-shell">
     <PageTitle title="Our story" /><Breadcrumb items={[{ label: 'Our story' }]} />
-    <div className="about-feature">
-      <div className="about-copy"><p className="eyebrow">Our story</p><h1>Good nights<br />begin here.</h1>
-        {content['about-us']?.map((block, index) => <p key={index}>{block.text}</p>)}
-        <p>Sleepino is based in Indore, Madhya Pradesh. Explore bed sheets, comforters, pillow covers and finishing touches in a range of fabrics, colours and sizes.</p>
-        <Link className="button button-primary" to="/shop">Explore the collection</Link>
-      </div>
-      <EditorialImage asset="story" alt="Draped mauve and ivory bedding fabric" sizes="(max-width: 760px) 93vw, 52vw" eager />
+    <PageHeading title="Good nights begin here." eyebrow="Our story" />
+    <div className="about-text">
+      {content['about-us']?.map((block, index) => <p key={index}>{block.text}</p>)}
+      <p>Sleepino is based in Indore, Madhya Pradesh. Explore bed sheets, comforters, pillow covers and finishing touches in a range of fabrics, colours and sizes.</p>
+      <Link className="button button-primary" to="/shop">Explore the collection</Link>
     </div>
   </div>
 }
