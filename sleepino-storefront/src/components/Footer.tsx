@@ -1,3 +1,4 @@
+import { PaymentLogos } from './PaymentLogos'
 import { Headphones, IndianRupee, Instagram, Mail, MessageCircle, RotateCcw, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { categories, shopPath } from '../data/collections'
@@ -28,7 +29,7 @@ export function Footer() {
         </div>
       </div>
       <nav aria-label="Shop categories"><h2>Explore</h2>{categories.map((category) => <Link key={category.id} to={shopPath(category.id)}>{category.name}</Link>)}</nav>
-      <nav aria-label="Customer care"><h2>Customer care</h2><Link to="/about-us">About Sleepino</Link><Link to="/orders">My orders</Link>{policies.map((policy) => <Link key={policy.slug} to={'/' + policy.slug}>{policy.name}</Link>)}</nav>
+      <nav aria-label="Customer care"><h2>Customer care</h2><Link to="/about-us">About Sleepino</Link><Link to="/orders">My orders</Link><Link to="/blog">Sleep guides</Link><Link to="/shop/ac-comforters">AC comforters</Link><Link to="/shop/satin-pillow-covers">Satin pillow covers</Link><Link to="/shop/satin-bedsheets">Satin bedsheets</Link><Link to="/shop/mattress-toppers">Mattress toppers</Link>{policies.map((policy) => <Link key={policy.slug} to={'/' + policy.slug}>{policy.name}</Link>)}</nav>
       <div className="footer-contact"><h2>Get in touch</h2><a href={contact.phoneUrl}>{contact.phone}</a><a href={'mailto:' + contact.email}>{contact.email}</a><p>Indore, Madhya Pradesh, India</p><Link to="/contact">Contact and support</Link></div>
     </div>
     <nav className="shell footer-links" aria-label="Popular collections">
@@ -39,10 +40,10 @@ export function Footer() {
       <p>Sleepino offers cotton, microfiber and satin bed sheets, fitted and round elastic sheets, comforters and dohars in several weights, pillow covers, bed skirts, duvet covers and curtains. Pay an online deposit and the balance on delivery, and reach us by phone, WhatsApp or email if you need help choosing a size.</p>
     </div>
     <div className="shell footer-pay">
-      <strong>We accept</strong>{['UPI', 'Visa', 'Mastercard', 'RuPay', 'Net banking', 'Cash on delivery'].map((name) => <span key={name}>{name}</span>)}
+      <strong>We accept</strong><PaymentLogos />
       <p>Online payments are processed by Razorpay. Country of origin: India. {contact.address}.</p>
     </div>
-    <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Sleepino</span><div className="management-actions"><Link to="/admin/products">Catalog upload</Link><Link to="/admin/orders">Store management</Link></div><span>India · INR ₹</span></div>
+    <div className="shell footer-bottom"><span>© {new Date().getFullYear()} Sleepino</span><span>India · INR ₹</span></div>
     <FooterScene />
   </footer>
 }
@@ -53,7 +54,7 @@ const scenes = [
   ['comforters', 'Comforters', 'Light layers and winter warmth', 'comforters'],
   ['fitted', 'Fitted sheets', 'Stays put, corner to corner', 'fitted'],
   ['pillows', 'Pillow covers', 'The soft finishing touch', 'pillows'],
-  ['satin-sheets', 'Satin', 'A little shine for your bedroom', 'satin-grey'],
+  ['satin-bedsheets', 'Satin', 'A little shine for your bedroom', 'satin-grey'],
 ]
 
 function FooterScene() {

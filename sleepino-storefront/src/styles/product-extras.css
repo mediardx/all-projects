@@ -23,3 +23,33 @@
 .advice-expert img { width: 180px; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 .advice-expert blockquote { flex: 1; min-width: 240px; margin: 0; }
 .advice-expert cite { display: block; margin-top: 10px; font-style: normal; font-weight: 600; }
+
+/* Night-sky treatment with cards that arrive one after another. */
+.advice { position: relative; overflow: hidden; border-radius: 26px; background: radial-gradient(110% 120% at 85% 0%, #74404e, #2d141b 70%); text-align: center; }
+.advice::before { content: ''; position: absolute; top: -90px; right: -60px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #f6c9a855, transparent 70%); animation: moon-glow 6s ease-in-out infinite alternate; }
+@keyframes moon-glow { to { transform: scale(1.35) translate(-30px, 30px); } }
+.advice .eyebrow { display: flex; justify-content: center; align-items: center; gap: 8px; color: #e8b9a8; }
+.advice h2 { color: #fffaf5; margin-bottom: 30px; }
+.advice ul { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; text-align: left; }
+.advice li { position: relative; overflow: hidden; padding: 24px 22px 26px; border: 1px solid #ffffff24; border-radius: 20px; background: #ffffff12; backdrop-filter: blur(6px); transition: translate .4s cubic-bezier(.2, .7, .2, 1), background .4s, box-shadow .4s; }
+.advice li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #ffffff26 50%, transparent 65%); translate: -100% 0; transition: translate .7s ease; pointer-events: none; }
+.advice li:hover { translate: 0 -8px; background: #ffffff1f; box-shadow: 0 24px 34px -24px #000; }
+.advice li:hover::after { translate: 100% 0; }
+.advice-icon { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 18px; border-radius: 16px; background: linear-gradient(150deg, #f7ded3, #e8b9a8); color: var(--color-wine); animation: icon-float 3.6s ease-in-out infinite alternate; }
+.advice li:nth-child(2) .advice-icon { animation-delay: -.9s; }
+.advice li:nth-child(3) .advice-icon { animation-delay: -1.8s; }
+.advice li:nth-child(4) .advice-icon { animation-delay: -2.7s; }
+@keyframes icon-float { to { transform: translateY(-7px) rotate(-4deg); } }
+.advice-step { position: absolute; top: 14px; right: 18px; color: #ffffff26; font: 3.2rem/1 var(--font-editorial); }
+.advice h3 { color: #fffaf5; font-size: 1.05rem; }
+.advice li p { color: #ecd5cf; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .advice li { animation: advice-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .advice li:nth-child(2) { animation-range: entry 10% entry 70%; }
+    .advice li:nth-child(3) { animation-range: entry 20% entry 85%; }
+    .advice li:nth-child(4) { animation-range: entry 30% entry 100%; }
+  }
+}
+@keyframes advice-rise { from { opacity: 0; transform: translateY(60px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .advice::before, .advice-icon { animation: none; } }

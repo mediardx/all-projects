@@ -73,8 +73,9 @@ export function ProductReviews({ productId }: { productId: string }) {
   }
   return <section className="section-space product-reviews" aria-labelledby="product-reviews-title">
     <div className="review-banner">
-      <img src={import.meta.env.BASE_URL + 'images/story-560.webp'} alt="" loading="lazy" decoding="async" />
-      <div>
+      <div className="review-slides" aria-hidden="true">{['story', 'comforters', 'satin-white', 'sheets'].map((name) =>
+        <img key={name} src={import.meta.env.BASE_URL + 'images/' + name + '-840.webp'} alt="" loading="lazy" decoding="async" />)}</div>
+      <div className="review-invite">
         <p className="eyebrow">Customer reviews</p>
         <h2 id="product-reviews-title">Slept on it? Tell us how it felt.</h2>
         <p>Your honest words help the next person pick the right one.</p>

@@ -65,10 +65,22 @@ const internal = (env: Env, path: string) => storefront(env).fetch(new Request('
 
 const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 
+// Best effort per server instance, so one visitor cannot drain the AI quota.
+const hits = new Map<string, { count: number; until: number }>()
+function tooMany(request: Request) {
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  const now = Date.now()
+  if (hits.size > 5000) hits.clear()
+  const entry = hits.get(ip)
+  if (!entry || entry.until < now) { hits.set(ip, { count: 1, until: now + 60_000 }); return false }
+  return ++entry.count > 20
+}
+
 // Offers one next sentence while a customer writes. They choose whether to add it.
 async function suggest(request: Request, env: Env, url: URL) {
   const origin = request.headers.get('origin')
-  if (origin && origin !== url.origin) return Response.json({ message: 'Not allowed.' }, { status: 403 })
+  if (origin !== url.origin) return Response.json({ message: 'Not allowed.' }, { status: 403 })
+  if (tooMany(request)) return Response.json({ message: 'Please wait a minute and try again.' }, { status: 429 })
   const body = await request.json<{ text?: unknown; rating?: unknown }>().catch(() => null)
   const text = typeof body?.text === 'string' ? body.text.trim() : ''
   if (text.length < 8 || text.length > 1200) return Response.json({ text: '' })
@@ -91,7 +103,8 @@ async function suggest(request: Request, env: Env, url: URL) {
 // Corrects a customer's English before they post. They see the result and choose whether to use it.
 async function polish(request: Request, env: Env, url: URL) {
   const origin = request.headers.get('origin')
-  if (origin && origin !== url.origin) return Response.json({ message: 'Not allowed.' }, { status: 403 })
+  if (origin !== url.origin) return Response.json({ message: 'Not allowed.' }, { status: 403 })
+  if (tooMany(request)) return Response.json({ message: 'Please wait a minute and try again.' }, { status: 429 })
   const body = await request.json<{ text?: unknown }>().catch(() => null)
   const text = typeof body?.text === 'string' ? body.text.trim() : ''
   if (text.length < 10 || text.length > 1500) return Response.json({ message: 'Write 10 to 1500 characters first.' }, { status: 400 })

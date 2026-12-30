@@ -64,6 +64,10 @@ export const categories = [
 export type CategoryId = typeof categories[number]['id']
 
 export const edits = [
+  { id: 'ac-comforters', name: 'AC comforters', official: '' },
+  { id: 'satin-pillow-covers', name: 'Satin pillow covers', official: '' },
+  { id: 'satin-bedsheets', name: 'Satin bedsheets', official: '' },
+  { id: 'mattress-toppers', name: 'Mattress toppers', official: '' },
   { id: 'spotlight', name: 'In the spotlight', official: '/IN-THE-SPOTLIGHT/collection/M-DL6MH9' },
   { id: 'satin-edit', name: 'The satin edit', official: '/SATIN-BEDSHEETS/collection/LYjSsmB1' },
   { id: 'premium', name: 'Premium collection', official: '/PREMIMUM-COLLECTION/collection/EIrInhVm' },
@@ -71,3 +75,16 @@ export const edits = [
 
 export const shopPath = (id: string) => '/shop/' + id
 export const officialId = (path: string) => path.split('/').at(-1)
+
+/** Which products a /shop/<id> page lists. The page and the crawler HTML both use this. */
+export function inCollection(product: { category: string; collections: string[]; material?: string; title: string }, id: string) {
+  if (categories.some((category) => category.id === id)) return product.category === id
+  if (id === 'comforters-100' && product.category === 'comforters' && /\b(100|150)\s*gsm\b/i.test(product.title)) return true
+  if (id === 'ac-comforters') return product.category === 'comforters' && /\b(100|150)\s*gsm\b/i.test(product.title) && !/dohar/i.test(product.title)
+  if (id === 'satin-bedsheets') return product.material === 'Satin' && (product.category === 'sheets' || product.category === 'fitted')
+  if (id === 'mattress-toppers') return /mattress topper/i.test(product.title)
+  if (id === 'satin-edit') return product.material === 'Satin'
+  if (id === 'satin-pillow-covers') return product.category === 'pillows' && product.material === 'Satin'
+  const official = edits.find((item) => item.id === id)?.official || categories.flatMap((category) => [...category.sub]).find((sub) => sub[0] === id)?.[2]
+  return Boolean(official) && product.collections.includes(officialId(official!) ?? '')
+}

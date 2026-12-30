@@ -1,0 +1,24 @@
+/* Product cards: the picture moves inside a still frame, so text stays sharp and the grid stays level. */
+.product-card .product-media { border-radius: 16px; transition: box-shadow .5s var(--ease-soft); }
+.product-card .product-media img { transition: scale 1.1s cubic-bezier(.2, .7, .2, 1); }
+.product-second { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.product-view { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; border-radius: 40px; background: #fffaf5ee; color: var(--color-wine); font-size: .85rem; font-weight: 600; opacity: 0; translate: 0 14px; transition: opacity .35s ease, translate .45s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+.product-card :is(h2, h3) a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (hover: hover) {
+  .product-card:hover .product-media { box-shadow: 0 26px 40px -26px #48212c8c; }
+  .product-card:hover .product-media img { scale: 1.07; }
+  .product-card:hover .product-second { opacity: 1; animation: second-in .6s ease; }
+}
+@keyframes second-in { from { opacity: 0; } }
+.product-card:hover .product-view, .product-media > a:focus-visible .product-view { opacity: 1; translate: 0 0; }
+
+/* Cards rise into place one after another, without tilting. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .product-grid > .product-card { animation: card-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .product-grid > .product-card:nth-child(4n+2) { animation-range: entry 4% entry 52%; }
+    .product-grid > .product-card:nth-child(4n+3) { animation-range: entry 8% entry 59%; }
+    .product-grid > .product-card:nth-child(4n+4) { animation-range: entry 12% entry 66%; }
+  }
+}
+@keyframes card-rise { from { opacity: 0; translate: 0 48px; } }

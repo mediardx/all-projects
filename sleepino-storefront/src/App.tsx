@@ -12,6 +12,7 @@ import { PageEffects } from './components/layout/PageEffects'
 import { Tilt } from './components/layout/Tilt'
 
 const Reviews = lazy(() => import('./pages/Reviews').then((module) => ({ default: module.Reviews })))
+const Blog = lazy(() => import('./pages/Blog'))
 const StoreManagement = lazy(() => import('./pages/StoreManagement'))
 const CatalogUpload = lazy(() => import('./pages/CatalogUpload'))
 const Shop = lazy(() => import('./pages/Shop'))
@@ -75,12 +76,14 @@ function Storefront() {
             <Route index element={<Home />} />
             <Route path="admin/orders" element={<StoreManagement />} />
             <Route path="reviews" element={<Reviews />} />
+            <Route path="blog/:slug?" element={<Blog />} />
             <Route path="admin/products" element={<CatalogUpload />} />
             <Route path="featured/all-products" element={<Navigate replace to="/shop" />} />
             <Route path="featured/new-arrivals" element={<Navigate replace to="/shop?sort=new" />} />
             <Route path="featured/best-sellers" element={<Navigate replace to="/shop/spotlight" />} />
             <Route path="collections" element={<Collections />} />
             <Route path="shop" element={<Shop />} />
+            <Route path="shop/satin-sheets" element={<Navigate replace to="/shop/satin-bedsheets" />} />
             <Route path="shop/:collection" element={<Shop />} />
             <Route path="search" element={<Shop search />} />
             <Route path="product/:id/:slug?" element={<Product />} />

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ChevronDown, Moon, Star, Truck } from 'lucide-react'
+import { CalendarDays, ChevronDown, Droplets, Moon, Ruler, Star, Thermometer, Truck } from 'lucide-react'
 import { apiRequest } from '../../data/api'
 import { sleepExpert } from '../../data/store'
 import type { PublicReview } from '../../pages/Reviews'
@@ -47,7 +47,7 @@ export function DeliveryCheck() {
   function check(event: FormEvent) {
     event.preventDefault()
     setResult(/^[1-9]\d{5}$/.test(pin)
-      ? 'Expected at ' + pin + ' between ' + dateAfter(fastestDays) + ' and ' + dateAfter(slowestDays) + '.'
+      ? 'Usual delivery: ' + dateAfter(fastestDays) + ' to ' + dateAfter(slowestDays) + '. We confirm your PIN code after the order.'
       : 'Enter a 6-digit PIN code.')
   }
   return <form className="delivery-check" onSubmit={check}>
@@ -70,6 +70,8 @@ const tips = [
 ]
 
 /** Shows a named expert only when a real, consenting one is set in data/store.ts. */
+const tipIcons = [Droplets, CalendarDays, Thermometer, Ruler]
+
 export function SleepAdvice() {
   return <section className="section-space advice" aria-labelledby="advice-title">
     <p className="eyebrow"><Moon size={14} aria-hidden="true" /> Sleep well</p>
@@ -78,6 +80,10 @@ export function SleepAdvice() {
       <img src={sleepExpert.photo} alt={sleepExpert.name} loading="lazy" />
       <blockquote><p>“{sleepExpert.quote}”</p><cite>{sleepExpert.name}, {sleepExpert.credentials}</cite></blockquote>
     </figure>}
-    <ul>{tips.map((tip) => <li key={tip.title}><h3>{tip.title}</h3><p>{tip.text}</p></li>)}</ul>
+    <ul>{tips.map((tip, i) => { const Icon = tipIcons[i % tipIcons.length]; return <li key={tip.title}>
+      <span className="advice-icon"><Icon size={26} aria-hidden="true" /></span>
+      <span className="advice-step" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <h3>{tip.title}</h3><p>{tip.text}</p>
+    </li> })}</ul>
   </section>
 }

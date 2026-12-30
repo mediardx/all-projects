@@ -1,8 +1,11 @@
+import { HubNotes } from '../components/shared/HubNotes'
+import { hubCopy } from '../data/hubCopy'
 import { Faq } from '../components/shared/Faq'
-import { useId, type FormEvent } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import '../styles/shop-filters.css'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
-import { categories, edits, officialId, shopPath } from '../data/collections'
+import { Check, ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
+import { inCollection, categories, edits, shopPath } from '../data/collections'
 import { contact } from '../data/store'
 import { useCatalog } from '../data/useCatalog'
 import { type Product } from '../data/catalog'
@@ -28,13 +31,27 @@ const options = (values: string[]) => [...new Set(values.filter(Boolean))].sort(
 const normalize = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 function SelectFilter({ name, value, choices, onChange, placeholder }: { name: string; value: string; choices: Array<{ id: string; label: string }>; onChange: (next: string) => void; placeholder?: string }) {
-  const id = useId()
-  return <div className="filter-control"><label htmlFor={id}>{name}</label><span className="select-wrap">
-    <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-      {placeholder && <option value="">{placeholder}</option>}
-      {choices.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}
-    </select><ChevronDown size={15} aria-hidden="true" />
-  </span></div>
+  const ref = useRef<HTMLDetailsElement>(null)
+  const [open, setOpen] = useState(false)
+  const all = placeholder ? [{ id: '', label: placeholder }, ...choices] : choices
+  const current = all.find((choice) => choice.id === value) ?? all[0]
+  const close = () => { if (ref.current) ref.current.open = false }
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => { if (!ref.current?.contains(event.target as Node)) close() }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { close(); ref.current?.querySelector('summary')?.focus() } }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [open])
+
+  return <details className="pick" name="shop-filter" ref={ref} data-active={Boolean(value) && value !== 'featured'} onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary><span><small>{name}</small><b>{current?.label}</b></span><ChevronDown size={16} aria-hidden="true" /></summary>
+    <ul aria-label={name}>{all.map((choice) => <li key={choice.id}>
+      <button type="button" aria-pressed={choice.id === current?.id} onClick={() => { close(); onChange(choice.id) }}>{choice.label}{choice.id === current?.id && <Check size={15} aria-hidden="true" />}</button>
+    </li>)}</ul>
+  </details>
 }
 
 export default function Shop({ search = false }: { search?: boolean }) {
@@ -57,13 +74,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
   const tokens = normalize(query).split(' ').filter(Boolean).map((word) => word.length > 3 ? word.replace(/s$/, '') : word)
   let collectionProducts: Product[] = []
   if (catalog.status === 'ready') {
-    collectionProducts = catalog.data.products.filter((product) => {
-      if (collection === 'comforters-100') return product.category === 'comforters' && (product.collections.includes(collection) || /\b(100|150)\s*gsm\b/i.test(product.title))
-      if (collection === 'satin-edit') return product.material === 'Satin'
-      if (sub) return product.collections.includes(officialId(sub[2]) ?? '')
-      if (edit) return product.collections.includes(officialId(edit.official) ?? '')
-      return !parent || product.category === parent.id
-    })
+    collectionProducts = collection ? catalog.data.products.filter((product) => inCollection(product, collection)) : catalog.data.products
   }
 
   const matches = collectionProducts.filter((product) => {
@@ -73,7 +84,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
   })
   const filtered = matches.filter((product) =>
     (!type || product.category === type) && (!material || product.material === material) && (!color || productColours(product).includes(color))
-    && (!size || product.variants.some((variant) => variant.size === size)) && (!price || (product.price >= min && product.price < max)),
+    && (!size && !price || (size ? product.variants.filter((variant) => variant.size === size) : [product]).some((item) => !price || (item.price >= min && item.price < max)) && (!size || product.variants.some((variant) => variant.size === size))),
   )
   if (sort === 'low') filtered.sort((a, b) => a.price - b.price)
   if (sort === 'high') filtered.sort((a, b) => b.price - a.price)
@@ -104,7 +115,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
   return <div className="shell route-shell shop-page">
     <PageTitle title={title} description={'Explore ' + title.toLowerCase() + ' from Sleepino. Browse fabrics, sizes and colours.'} />
     <Breadcrumb items={parent && sub ? [{ label: 'Shop', to: '/shop' }, { label: parent.name, to: shopPath(parent.id) }, { label: title }] : [{ label: search ? 'Search' : title }]} />
-    <PageHeading title={title} eyebrow={search ? undefined : 'The Sleepino collection'}>{parent?.description}</PageHeading>
+    <PageHeading title={(collection && hubCopy[shopPath(collection)]?.heading) || title} eyebrow={search ? undefined : 'The Sleepino collection'}>{parent?.description}</PageHeading>
 
     {search ? <form className="search-form" role="search" onSubmit={submit} key={query}>
       <label className="sr-only" htmlFor="search-input">Search products</label><Search aria-hidden="true" size={22} />
@@ -148,6 +159,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
 
       </> : <Empty title="No bedding found."><p>Try a different search or clear the selected filters.</p></Empty>}
     </>}
+    {collection && <HubNotes path={shopPath(collection)} />}
     {collection && <Faq key={collection} page={collection} />}
     <div className="shop-live"><Link className="text-link" to="/collections">Browse all collections</Link><a className="text-link" href={contact.whatsapp}>Get help finding a product</a></div>
   </div>

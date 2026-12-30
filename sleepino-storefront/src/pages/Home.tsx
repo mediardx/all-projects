@@ -47,9 +47,12 @@ export default function Home() {
       </div>
     </section>
 
+    {/* Order follows the shopper: find a category, see what sells, get ideas, check reviews, then explore. */}
+    <Bestsellers />
+
     <ShopTheLook />
 
-    <Bestsellers />
+    <Testimonials />
 
     <section className="shell section-space editorial-section" aria-labelledby="editorial-title">
       <Reveal className="editorial-feature">
@@ -69,8 +72,6 @@ export default function Home() {
     </section>
 
     <MarketplaceTicker />
-
-    <Testimonials />
 
     <div className="shell"><Faq page="home" /></div>
   </>

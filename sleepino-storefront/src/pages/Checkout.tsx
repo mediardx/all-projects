@@ -174,6 +174,11 @@ export function Checkout() {
           {busy ? 'Checking payment…' : 'Check or resume payment'}
         </button>
         {error && <p role="alert" className="form-error">{error}</p>}
+        <button type="button" className="text-link" disabled={busy} onClick={() => {
+          if (!window.confirm('Start over only if no money left your account. Continue?')) return
+          try { sessionStorage.removeItem(pendingStorage) } catch { /* storage may be unavailable */ }
+          setRecovery(undefined); setError('')
+        }}>Start over</button>
         <Link className="text-link" to="/contact">Contact support</Link>
       </section> :
       !bag.length ? <Empty title="Your bag is empty."><Link className="button button-primary" to="/shop">Shop bedding</Link></Empty> :

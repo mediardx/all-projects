@@ -1,6 +1,8 @@
-import { Heart, Minus, Plus, Truck, MessageCircle, ZoomIn } from 'lucide-react'
+import { Heart, Minus, Plus, MessageCircle, ShoppingBag, Zap, ZoomIn } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { ProductInfo } from '../components/product/ProductInfo'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BuyBar, BuyPromises, ShareButton, zoom, Urgency } from '../components/product/BuyExtras'
 import { Dialog } from '../components/Dialog'
 import { Breadcrumb, CatalogError, Empty, Loading, PageTitle } from '../components/ui'
 import { ProductCard } from '../components/ProductCard'
@@ -26,7 +28,8 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
   const [gallery, setGallery] = useState(false)
   const [ratings, setRatings] = useState<number[]>([])
   const variant = product.variants.find((item) => item.id === selection)
-  const { add, saved, toggleSaved } = useStore()
+  const { add, bag, changeQuantity, saved, toggleSaved } = useStore()
+  const navigate = useNavigate()
   const selectedPrice = variant?.price ?? product.price
   const compareAt = variant?.compareAt ?? product.compareAt
   const name = productName(product)
@@ -58,7 +61,7 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
             aria-pressed={photoUrl === image} onClick={() => setPhoto(image)}><ProductPhoto product={product} src={image} alt={pictured + ', view ' + (index + 1) + ' of ' + images.length} /></button>)}
         </div>}
           <div className="product-main-shot">
-        <button className="detail-photo" type="button" aria-label={photoUrl ? "Enlarge product photo" : "Enlarge editorial image"} onClick={(event) => { event.currentTarget.focus(); setGallery(true) }}>
+        <button className="detail-photo" type="button" onPointerMove={zoom} aria-label={photoUrl ? "Enlarge product photo" : "Enlarge editorial image"} onClick={(event) => { event.currentTarget.focus(); setGallery(true) }}>
           <ProductPhoto product={product} src={photoUrl} alt={pictured + ', main product photo'} sizes="(max-width: 760px) 92vw, 49vw" eager />
           <span className="icon-button zoom-button"><ZoomIn aria-hidden="true" size={22} /></span>
         </button>
@@ -73,6 +76,7 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
         <h1>{name}</h1>
         <RatingSummary productId={product.id} onRatings={setRatings} />
         <p className="detail-price price"><span>{priceText(selectedPrice)}</span>{compareAt > selectedPrice && <del>{priceText(compareAt)}</del>}</p>
+        {compareAt > selectedPrice && <p><span className="you-save">You save {priceText(compareAt - selectedPrice)} ({Math.round((1 - selectedPrice / compareAt) * 100)}% off)</span></p>}
         {product.sku ? <p className="muted small">{variant?.available ? 'In stock' : 'Out of stock'}{variant?.sku && ' · SKU ' + variant.sku}</p> : <p className="muted small">Check availability before ordering.</p>}
         {activeColour && <p className="detail-color"><strong>Colour</strong> {activeColour}</p>}
         {alternatives.length > 0 && <div className="color-options"><p>Explore other {product.material.toLowerCase()} colours</p><div className="chip-list">{alternatives.map((item) =>
@@ -88,38 +92,32 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
           </div>
         </fieldset>}
         <div className="purchase-controls">
+          <span className="qty-label">Quantity</span>
           <div className="quantity" aria-label="Quantity">
             <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity(quantity - 1)} disabled={quantity === 1}><Minus size={16} aria-hidden="true" /></button>
             <span aria-live="polite">{quantity}</span>
             <button type="button" aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)} disabled={quantity >= quantityLimit}><Plus size={16} aria-hidden="true" /></button>
           </div>
-          <button className="button button-primary" type="button" disabled={!variant?.available} onClick={() => { if (variant) add(product, variant, quantity) }}>{variant?.available ? 'Add to bag' : 'Unavailable'}</button>
-          <button type="button" className="icon-button detail-save" aria-pressed={isSaved} aria-label={isSaved ? 'Remove from saved items' : 'Save this product'} onClick={() => toggleSaved(product)}><Heart size={22} aria-hidden="true" fill={isSaved ? 'currentColor' : 'none'} /></button>
+          <button type="button" className="detail-save" aria-pressed={isSaved} aria-label={isSaved ? 'Remove from saved items' : 'Save this product'} onClick={() => toggleSaved(product)}><Heart size={22} aria-hidden="true" fill={isSaved ? 'currentColor' : 'none'} /> {isSaved ? 'Saved' : 'Save for later'}</button>
         </div>
+        {variant?.available && <Urgency stock={variant.stock} />}
+        <div className="buy-actions">
+          <button className="button cta-bag" type="button" disabled={!variant?.available} onClick={() => { if (variant) add(product, variant, quantity) }}><ShoppingBag size={20} aria-hidden="true" />{variant?.available ? 'Add to bag' : 'Unavailable'}</button>
+          <button type="button" className="button buy-now" disabled={!variant?.available} onClick={() => { if (variant) {
+            // Buy now sets the quantity, so an item already in the bag is not doubled.
+            if (bag.some((line) => line.variant.id === variant.id)) changeQuantity(variant.id, quantity); else add(product, variant, quantity)
+            navigate('/checkout')
+          } }}><Zap size={19} fill="currentColor" aria-hidden="true" />Buy now</button>
+        </div>
+        <BuyBar name={name} price={priceText(selectedPrice)} disabled={!variant?.available} onAdd={() => { if (variant) add(product, variant, quantity) }} />
         <DeliveryCheck />
+        <BuyPromises />
         <div className="product-guidance">
-          <Link to="/shipping-policy"><Truck size={19} aria-hidden="true" /> Delivery across India</Link>
+          <ShareButton title={name} />
           <a href={contact.whatsapp + '?text=' + encodeURIComponent(helpMessage)}><MessageCircle size={19} aria-hidden="true" /> Ask Sleepino about this item</a>
         </div>
-        <div className="detail-accordions">
-          <details open><summary>Product information</summary>
-          {(seo.description || !product.sku) && <p>{seo.description || product.title}</p>}
-          <dl>
-            <dt>Brand</dt><dd>{product.brand ?? 'Sleepino'}</dd>
-            {product.material && <><dt>Material</dt><dd>{product.material}</dd></>}
-            {product.composition && <><dt>Fabric composition</dt><dd>{product.composition}</dd></>}
-            {variant && <><dt>Selected size or set</dt><dd>{variant.size}</dd></>}
-            {Object.entries(product.facts ?? {}).filter(([key]) => !['Brand', 'Material'].includes(key)).map(([key, value]) => <div key={key} className="fact-row"><dt>{key}</dt><dd>{value}</dd></div>)}
-          </dl></details>
-          {product.care && <details><summary>Care instructions</summary><p>{product.care}</p></details>}
-          <details><summary>Delivery and returns</summary>
-            {product.delivery && <p>{product.delivery}</p>}{product.returns && <p>{product.returns}</p>}
-            {!product.delivery && !product.returns && <p>Contact Sleepino to confirm delivery and return eligibility.</p>}
-            <Link className="text-link" to="/return-policy">Read the return policy</Link>
-          </details>
-
-        </div>
       </div>
+      <ProductInfo product={product} description={seo.description || product.title} size={variant?.size} />
     </div>
     {relatedItems.length > 0 && <section className="related-products section-space" aria-labelledby="related-title">
       <div className="section-heading"><h2 id="related-title">More to explore.</h2>{category && <Link className="text-link" to={shopPath(category.id)}>Shop {category.name.toLowerCase()}</Link>}</div>
@@ -132,11 +130,13 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
 }
 
 export default function ProductPage() {
-  const { id, sku } = useParams()
+  const { id, sku: pathSku } = useParams()
+  const [params] = useSearchParams()
+  const sku = pathSku ?? params.get('sku') ?? undefined
   const catalog = useCatalog()
   if (catalog.status === 'loading') return <Loading message="Loading product details…" />
   if (catalog.status === 'error') return <CatalogError retry={catalog.retry} />
   const found = catalog.data.products.find((item) => item.id === id)
-  if (!found) return <div className="shell route-shell"><PageTitle title="Product unavailable" /><Empty title="We couldn't find that item."><Link className="button button-primary" to="/shop">Back to bedding</Link></Empty></div>
+  if (!found) return <div className="shell route-shell"><PageTitle title="Product unavailable" noindex /><Empty title="We couldn't find that item."><Link className="button button-primary" to="/shop">Back to bedding</Link></Empty></div>
   return <ProductDetails key={found.id + (sku ?? '')} product={found} otherProducts={catalog.data.products} sku={sku} />
 }

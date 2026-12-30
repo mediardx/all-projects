@@ -27,14 +27,14 @@ export function Breadcrumb({ items }: { items: Array<{ label: string; to?: strin
   </nav>
 }
 
-export function PageTitle({ title, description, path, jsonLd }: { title: string; description?: string; path?: string; jsonLd?: object | object[] }) {
+export function PageTitle({ title, description, path, jsonLd, noindex: hidden }: { noindex?: boolean; title: string; description?: string; path?: string; jsonLd?: object | object[] }) {
   const location = useLocation()
   const route = path ?? location.pathname
   const page = staticMeta[route]
   const heading = !title ? homeTitle : (page?.title ?? title) + ' | Sleepino'
   const summary = page?.description ?? description ?? staticMeta['/'].description
   const canonical = siteUrl + route
-  const noindex = !page && !route.startsWith('/product/')
+  const noindex = hidden ?? (!page && !route.startsWith('/product/'))
   const schema = jsonLd ? [jsonLd].flat() : routeSchema(route)
   const structuredData = JSON.stringify(schema)
 
@@ -67,11 +67,30 @@ export function PageTitle({ title, description, path, jsonLd }: { title: string;
 }
 
 // One photo per page; checkout and admin pages stay plain so nothing distracts.
-const heroPhotos: [RegExp, string][] = [
-  [/satin/, 'satin-white'], [/fitted/, 'fitted'], [/comforter|dohar/, 'comforters'], [/pillow/, 'pillows'], [/skirt/, 'skirts'],
-  [/shop\/(more|curtain|duvet)/, 'more'], [/sheet/, 'sheets'], [/^\/(shop|collections|search|featured)/, 'hero'],
-  [/^\/(reviews|saved|about)/, 'story'], [/^\/bag/, 'comforters'], [/^\/orders/, 'more'], [/^\/(contact|.*policy|terms)/, 'more'],
+// Each collection gets its own photo, layout and line: full, side, arches or panel.
+const banners: [RegExp, string, string, string?][] = [
+  [/satin-pillow/, 'satin-white', 'side', 'A smooth face for hair and skin.'],
+  [/satin-fitted/, 'satin-grey', 'side', 'A satin shine that stays tucked in.'],
+  [/mattress-toppers/, 'comforters', 'panel', 'A soft extra layer over your mattress.'],
+  [/satin/, 'satin-white', 'panel', 'Smooth to touch, lovely in morning light.'],
+  [/printed-fitted/, 'fitted', 'arches', 'Pattern on top, snug corners below.'],
+  [/cotton-fitted/, 'fitted', 'panel', 'Breathable cotton that holds its place.'],
+  [/fitted/, 'fitted', 'side'], [/comforters-[456]00/, 'comforters', 'panel', 'Heavier layers for colder nights.'],
+  [/comforter|dohar/, 'comforters', 'full'], [/body-pillow/, 'pillows', 'panel', 'A full-length hug for side sleepers.'],
+  [/pillow/, 'pillows', 'arches'], [/skirt/, 'skirts', 'side'], [/shop\/(more|curtain|duvet)/, 'more', 'arches'],
+  [/cotton-sheets/, 'sheets', 'side', 'Crisp, breathable and easy to live with.'],
+  [/microfiber-sheets/, 'sheets', 'panel', 'Soft, light and simple to wash.'],
+  [/round-elastic/, 'fitted', 'panel', 'Made for round beds, with elastic all around.'],
+  [/printed-sheets/, 'sheets', 'side', 'Colour and pattern to wake up the room.'],
+  [/sheet/, 'sheets', 'arches'], [/^\/collections/, 'hero', 'arches'], [/^\/(shop|search|featured)/, 'hero', 'full'],
+  [/^\/(reviews|saved|about)/, 'story', 'full'], [/^\/bag/, 'comforters', 'full'], [/^\/orders/, 'hero', 'side'],
+  [/^\/(contact|.*policy|terms)/, 'story', 'side'],
 ]
+// The two extra pictures used by the arches layout.
+const companions: Record<string, [string, string]> = {
+  sheets: ['satin-white', 'story'], fitted: ['satin-grey', 'sheets'], pillows: ['satin-white', 'sheets'],
+  skirts: ['fitted', 'satin-white'], more: ['pillows', 'skirts'], hero: ['fitted', 'pillows'],
+}
 
 // Leans the banner towards the mouse. Touch screens and reduced-motion users keep it flat.
 function tilt(event: PointerEvent<HTMLElement>) {
@@ -88,15 +107,18 @@ function level(event: PointerEvent<HTMLElement>) {
 
 export function PageHeading({ title, eyebrow, children }: { title: string; eyebrow?: string; children?: ReactNode }) {
   const { pathname } = useLocation()
-  const photo = heroPhotos.find(([pattern]) => pattern.test(pathname))?.[1]
+  const [, photo, layout, line] = banners.find(([pattern]) => pattern.test(pathname)) ?? []
   const images = import.meta.env.BASE_URL + 'images/'
-  return <header className={photo ? 'page-heading page-hero' : 'page-heading'} onPointerMove={photo ? tilt : undefined} onPointerLeave={photo ? level : undefined}>
+  const file = (name: string) => images + name + (name === 'hero' ? '-960.webp' : '-840.webp')
+  return <header className={photo ? 'page-heading page-hero hero-' + layout : 'page-heading'} onPointerMove={photo ? tilt : undefined} onPointerLeave={photo ? level : undefined}>
     <div className="page-hero-copy">
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
-      {children && <div className="page-lead">{children}</div>}
+      {(line || children) && <div className="page-lead">{line ?? children}</div>}
     </div>
-    {photo && <img src={images + photo + (photo === 'hero' ? '-960.webp' : '-840.webp')} alt="" width="840" height="560" fetchPriority="high" />}
+    {photo && (layout === 'arches'
+      ? <div className="page-hero-arches">{[companions[photo]?.[0] ?? photo, photo, companions[photo]?.[1] ?? photo].map((name, i) => <img key={i} src={file(name)} alt="" />)}</div>
+      : <img src={file(photo)} alt="" width="840" height="560" fetchPriority="high" />)}
   </header>
 }
 

@@ -1,0 +1,34 @@
+/* Shop filters: one white bar, divided into choices, each opening its own tidy menu. */
+.shop-page .shop-filters { position: relative; z-index: 5; max-width: 1100px; margin: 26px auto 0; border: 1px solid var(--color-line); border-radius: 22px; background: white; box-shadow: 0 18px 40px -30px #48212c99; }
+.shop-page .shop-filters > summary { justify-content: center; list-style: none; cursor: pointer; }
+.shop-page .shop-filters > summary::after { margin-left: 4px; }
+.shop-page .filter-list { display: flex; gap: 0; padding: 0; }
+.pick { position: relative; flex: 1; min-width: 0; }
+.pick + .pick { border-left: 1px solid var(--color-line); }
+.pick > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; list-style: none; cursor: pointer; color: var(--color-wine); transition: background .2s; }
+.pick > summary::-webkit-details-marker { display: none; }
+.pick:first-child > summary { border-radius: 21px 0 0 21px; }
+.pick:last-child > summary { border-radius: 0 21px 21px 0; }
+.pick > summary:hover, .pick[open] > summary { background: var(--color-petal); }
+.pick > summary > span { min-width: 0; text-align: left; }
+.pick small { display: block; color: var(--color-muted); font-size: .72rem; }
+.pick b { display: block; overflow: hidden; font-size: .95rem; white-space: nowrap; text-overflow: ellipsis; }
+.pick[data-active="true"] b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--color-rose); }
+.pick > summary svg { flex: none; transition: rotate .25s; }
+.pick[open] > summary svg { rotate: 180deg; }
+.pick > ul { position: absolute; z-index: 10; top: calc(100% + 10px); left: 0; min-width: max(100%, 220px); max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--color-line); border-radius: 18px; background: white; box-shadow: 0 26px 50px -22px #48212c8c; animation: pick-in .22s var(--ease-soft); }
+.pick:last-child > ul { left: auto; right: 0; }
+@keyframes pick-in { from { opacity: 0; translate: 0 -8px; } }
+.pick li button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: 12px; text-align: left; color: var(--color-wine); font-size: .92rem; }
+.pick li button:hover { background: var(--color-petal); }
+.pick li button[aria-pressed="true"] { background: var(--color-wine); color: white; }
+@media (min-width: 761px) {
+  .shop-page .shop-filters > summary { display: none; }
+}
+@media (max-width: 760px) {
+  .shop-page .shop-filters > summary { padding: 14px; }
+  .shop-page .filter-list { flex-direction: column; }
+  .pick + .pick, .pick:first-child { border-left: 0; border-top: 1px solid var(--color-line); }
+  .pick:first-child > summary, .pick:last-child > summary { border-radius: 0; }
+  .pick > ul { position: static; min-width: 0; max-height: 240px; margin: 0 8px 10px; box-shadow: none; }
+}

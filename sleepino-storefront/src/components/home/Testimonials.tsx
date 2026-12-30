@@ -57,7 +57,8 @@ export function Testimonials() {
   ]
   // The same words are only ever shown once.
   const voices = [...new Map(all.map((voice) => [voice.text.trim().toLowerCase(), voice])).values()]
-  const cards = voices.map((voice) => ({ key: voice.key, card: <VoiceCard voice={voice} /> }))
+  // The moving wall holds the newest few dozen, to stay light; Google has the full list.
+  const cards = voices.slice(0, 36).map((voice) => ({ key: voice.key, card: <VoiceCard voice={voice} /> }))
   const factCards = facts.map(([big, small]) => ({ key: big, card: <div className="voice-fact"><strong>{big}</strong><span>{small}</span></div> }))
   // With 18 or more reviews every row is reviews; until then the middle row shows store facts.
   const rows = cards.length >= 18

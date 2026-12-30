@@ -1,8 +1,8 @@
-/* Gentle lift on product and category tiles. */
-.product-card, .category-card { transition: translate var(--slow) var(--ease-soft); }
-.product-card:hover, .category-card:hover { translate: 0 -5px; }
-.product-card img, .category-card img { transition: scale var(--slow) var(--ease-soft); }
-.product-card:hover img, .category-card:hover img { scale: 1.04; }
+/* Gentle lift on category tiles; product cards have their own file. */
+.category-card { transition: translate var(--slow) var(--ease-soft); }
+.category-card:hover { translate: 0 -5px; }
+.category-card img { transition: scale var(--slow) var(--ease-soft); }
+.category-card:hover img { scale: 1.04; }
 .product-media, .category-media { overflow: hidden; border-radius: 10px; }
 
 /* Skip laying out and animating long sections until they are near the screen. */

@@ -1,6 +1,9 @@
 .wordmark > svg { display: none; }
 .footer-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 16px; border-top: 1px solid #ffffff2a; font-size: .75rem; color: #ead7cf; }
-.footer-pay span { padding: 5px 11px; border-radius: 6px; background: var(--color-white-paper); color: var(--color-wine); font-weight: 600; }
+.pay-logos { display: flex; flex-wrap: wrap; gap: 8px; }
+.pay-logos li { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 62px; height: 34px; padding: 0 10px; border-radius: 8px; background: white; color: var(--color-wine); font-weight: 700; box-shadow: 0 6px 14px -10px #000; }
+.pay-logos svg[viewBox] { height: 20px; }
+.pay-logos svg[role="img"] { width: 52px; }
 .footer-pay strong { margin-right: 6px; letter-spacing: .12em; text-transform: uppercase; }
 .footer-scene { padding: clamp(36px, 5vw, 70px) var(--gutter); background: radial-gradient(80% 70% at 50% 0%, #6b354066, transparent); text-align: center; color: #fffdf9; }
 .footer-scene .eyebrow { color: #e7ac9f; }

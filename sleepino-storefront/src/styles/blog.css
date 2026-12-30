@@ -1,0 +1,17 @@
+.post, .blog-list { max-width: 46rem; margin-inline: auto; }
+.post { line-height: 1.75; padding-bottom: 3rem; }
+.post h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin-block: 1.5rem; }
+.post h2 { font-size: 1.6rem; margin: 2rem 0 .75rem; }
+.post p, .post ul, .post ol { margin-block: .9rem; }
+.post ul { list-style: disc; padding-left: 1.25rem; }
+.post ol { list-style: decimal; padding-left: 1.25rem; }
+.post a { text-decoration: underline; }
+.table-scroll { overflow-x: auto; }
+.post table { width: 100%; border-collapse: collapse; }
+.post th, .post td { border: 1px solid rgb(72 37 45 / .18); padding: .55rem .75rem; text-align: left; }
+.blog-list { list-style: none; padding: 0 0 3rem; display: grid; gap: 1rem; }
+.blog-list li { border: 1px solid rgb(72 37 45 / .15); border-radius: 1rem; padding: 1.25rem; }
+.blog-list h2 { font-size: 1.35rem; margin-bottom: .35rem; }
+.hub-copy { max-width: 46rem; margin: 3rem auto 0; line-height: 1.75; }
+.hub-copy h2 { font-size: 1.35rem; margin: 1.5rem 0 .35rem; }
+.hub-copy nav { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.25rem; }

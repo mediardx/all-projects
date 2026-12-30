@@ -123,7 +123,14 @@ export function createOrderRouter(db: Db | undefined, getProducts: () => Promise
     if (!orders || payment.status !== 'captured' || payment.currency !== 'INR' || (payment.amount_refunded ?? 0) > 0) return
     const order = await orders.findOne({ 'payment.gatewayOrderId': payment.order_id })
     if (!order?.payment || payment.amount !== order.payment.depositPaise) return
-    if (order.internalState === 'ready') return order.payment.paymentId === payment.id ? order : undefined
+    if (order.internalState === 'ready') {
+      if (order.payment.paymentId !== payment.id) {
+        // Paid twice: record it for a staff refund instead of making the webhook retry forever.
+        await orders.updateOne({ _id: order._id }, { $addToSet: { 'payment.extraPaymentIds': payment.id } })
+        console.error('Second payment on order ' + order.number + ' needs a refund: ' + payment.id)
+      }
+      return order
+    }
     if (order.internalState === 'payment_review') return order
     const next = order.internalState === 'awaiting_payment' ? 'ready' : order.internalState === 'expired' ? 'payment_review' : undefined
     if (!next) return
@@ -275,7 +282,7 @@ export function createOrderRouter(db: Db | undefined, getProducts: () => Promise
         const variant = product?.variants.find((item) => item.id === line.variantId)
         const key = inventoryId(line.productId, line.variantId)
         if (!product || !variant?.available || (variant.stock !== undefined && variant.stock < Number(line.quantity)) || seen.has(key)) {
-          return response.status(409).json({ message: 'An item is unavailable or has insufficient stock. Review your bag.' })
+          return response.status(409).json({ message: (product?.title ?? 'An item') + ' is unavailable or has insufficient stock. Review your bag.' })
         }
         seen.add(key)
         items.push({ productId: product.id, variantId: variant.id, title: product.title, size: variant.size,
@@ -425,7 +432,7 @@ export function createOrderRouter(db: Db | undefined, getProducts: () => Promise
   router.get('/admin/payment-issues', requireStaff, async (_request, response) => {
     if (!orders) return response.status(503).json({ message: 'Orders are unavailable.' })
     try {
-      const rows = await orders.find({ internalState: 'payment_review' }).limit(200).toArray()
+      const rows = await orders.find({ internalState: 'payment_review' }).limit(1000).toArray()
       return response.json(rows.map((order) => ({ number: order.number, amount: (order.payment?.depositPaise ?? 0) / 100 })))
     } catch { return response.status(503).json({ message: 'Payment issues are unavailable.' }) }
   })

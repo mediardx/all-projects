@@ -40,6 +40,7 @@ export interface Catalog {
   products: Product[]
   spotlight: string[]
   newArrivals: string[]
+  menu?: Record<string, string>
 }
 
 let cache: { until: number; request: Promise<Catalog> } | undefined
@@ -100,8 +101,15 @@ const showcased: Record<string, { name: string; image: string }> = {
   Nl6PsJ7R: { name: '200 GSM Microfiber Comforter', image: 'comforters' },
 }
 
-export const productName = (product: Pick<Product, 'id' | 'title' | 'sku'>) =>
-  product.sku ? product.title : showcased[product.id]?.name ?? product.title.split(' | ')[0]
+// Supplier text calls light comforters and dohars "heavy winter". Fixed on screen only; data and URLs stay.
+export const seasonText = (title: string, text: string) => /\b(100|150|200)\s*gsm\b/i.test(title)
+  ? text
+    .replace(/Stay warm and cozy even during the coldest nights with (our premium \w+), designed for heavy winter use\./i, 'Stay comfortable on mild nights and in AC rooms with $1, a light layer for all-season use.')
+    .replace(/\s*\b(for )?heavy winter\b( use)?/gi, '')
+  : text
+
+export const productName = (product: Pick<Product, 'id' | 'title' | 'sku'>) => seasonText(product.title,
+  product.sku ? product.title : showcased[product.id]?.name ?? product.title.split(' | ')[0])
 export const productImage = (product: Pick<Product, 'id' | 'category'>) =>
   showcased[product.id]?.image ?? product.category
 

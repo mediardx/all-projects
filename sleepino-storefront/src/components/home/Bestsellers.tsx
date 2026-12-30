@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { priceText, productPath, type Product } from '../../data/catalog'
 import { productSeo } from '../../data/seo'
 import { family } from '../../data/homeCatalog'
 import { bestSellerIds } from '../../data/store'
 import { useHomeCatalog } from '../../data/useCatalog'
 import { useStore } from '../../state/store'
-import { ProductPhoto } from '../ProductPhoto'
+import { hoverImage, ProductPhoto } from '../ProductPhoto'
 import '../../styles/bestsellers.css'
 
 const swatches: [RegExp, string][] = [
@@ -24,15 +24,20 @@ function Card({ product, colours }: { product: Product; colours: Product[] }) {
   const { add } = useStore()
   const [shown, setShown] = useState(product)
   const variant = shown.variants.find((item) => item.available && item.price === shown.price) ?? shown.variants.find((item) => item.available)
-  const name = productSeo(shown).title
+  const name = productSeo(shown).title.replace(/(\s+and)?[\s&,|-]*$/i, '')
+  const [peek, setPeek] = useState(false)
+  const second = hoverImage(shown)
+  const off = shown.compareAt > shown.price ? Math.round((1 - shown.price / shown.compareAt) * 100) : 0
   return <li className="best-card">
-    <div className="best-media">
-      <Link to={productPath(shown)} aria-label={name}><ProductPhoto product={shown} /></Link>
+    <div className="best-media" onPointerEnter={(event) => { if (event.pointerType === 'mouse') setPeek(true) }}>
+      <Link to={productPath(shown)} aria-label={name}><ProductPhoto product={shown} />
+        {peek && second && <span className="best-second"><ProductPhoto product={shown} src={second} eager /></span>}
+      </Link>
       <span className="best-badge">Bestseller</span>
-      {variant && <button type="button" className="best-add" aria-label={'Add ' + name + ', ' + variant.size + ', to bag'} onClick={() => add(shown, variant, 1)}><Plus size={20} aria-hidden="true" /></button>}
+      {variant && <button type="button" className="best-add" aria-label={'Add ' + name + ', ' + variant.size + ', to bag'} onClick={() => add(shown, variant, 1)}><Plus size={16} aria-hidden="true" /> Quick add</button>}
     </div>
     <h3><Link to={productPath(shown)}>{name}</Link></h3>
-    <p className="price"><span>{priceText(shown.price)}</span>{shown.compareAt > shown.price && <del>MRP {priceText(shown.compareAt)}</del>}</p>
+    <p className="price"><span>{priceText(shown.price)}</span>{shown.compareAt > shown.price && <del>MRP {priceText(shown.compareAt)}</del>}{off > 0 && <em>{off}% off</em>}</p>
     {variant && <p className="muted small">{variant.size}</p>}
     {colours.length > 1 && <div className="swatches" role="group" aria-label="Colours">
       {colours.slice(0, 5).map((item) => <button key={item.id} type="button" title={item.color} aria-label={item.color} aria-pressed={item.id === shown.id}
@@ -53,14 +58,19 @@ export function Bestsellers() {
 
   return <section className="best section-space" aria-labelledby="best-title">
     <div className="shell">
-      <header><h2 id="best-title">Bestsellers</h2><p>Favourites from the Sleepino collection.</p></header>
+      <header>
+        <div><p className="eyebrow">Loved at home</p><h2 id="best-title">Bestsellers</h2><p>Favourites from the Sleepino collection.</p></div>
+        <div className="best-controls">
+          <Link to="/shop">View all <ArrowRight size={16} aria-hidden="true" /></Link>
+          <button type="button" className="best-arrow" aria-label="Previous products" onClick={() => scroll(-1)}><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" className="best-arrow" aria-label="Next products" onClick={() => scroll(1)}><ChevronRight aria-hidden="true" /></button>
+        </div>
+      </header>
       <div className="best-frame">
-        <button type="button" className="best-arrow best-prev" aria-label="Previous products" onClick={() => scroll(-1)}><ChevronLeft aria-hidden="true" /></button>
         <ul className="best-track" ref={track}>{items.map((product) => {
           const colours = [...new Map(products.filter((other) => other.color && family(other) === family(product)).map((other) => [other.color, other])).values()]
           return <Card key={product.id} product={product} colours={[product, ...colours.filter((other) => other.color !== product.color)]} />
         })}</ul>
-        <button type="button" className="best-arrow best-next" aria-label="Next products" onClick={() => scroll(1)}><ChevronRight aria-hidden="true" /></button>
       </div>
     </div>
   </section>

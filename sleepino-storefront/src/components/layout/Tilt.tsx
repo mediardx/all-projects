@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import '../../styles/motion-3d.css'
 
-const targets = '.product-card, .best-card, .category-card, .contact-card, .look-card, .footer-scene li a, .menu-tiles li a, .detail-photo, .home-hero-layers, .review-banner'
+const targets = '.category-card, .contact-card, .look-card, .footer-scene li a, .menu-tiles li a, .home-hero-layers, .review-banner'
 
 /** One mouse listener for the whole site: whichever card is under the pointer leans towards it. */
 export function Tilt() {

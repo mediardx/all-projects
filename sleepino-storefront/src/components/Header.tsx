@@ -4,12 +4,18 @@ import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide
 import { categories, shopPath } from '../data/collections'
 import { useStore } from '../state/store'
 import { Dialog } from './Dialog'
-import { MenuTiles } from './layout/MenuTiles'
+import { MenuTiles, preloadMenu } from './layout/MenuTiles'
 import { Wordmark } from './ui'
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string>()
+  // Fetch the menu photos once the page is quiet, so dropdowns open with pictures already there.
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return
+    const timer = window.setTimeout(preloadMenu, 1500)
+    return () => window.clearTimeout(timer)
+  }, [])
   const { count } = useStore()
   const [drawerGroup, setDrawerGroup] = useState<string>()
   const { pathname } = useLocation()
@@ -37,7 +43,7 @@ export function Header() {
       <div className="shell header-inner">
         <button type="button" className="icon-button mobile-menu" aria-label="Open navigation" onClick={(event) => { event.currentTarget.focus(); setMobileOpen(true) }}><Menu aria-hidden="true" size={24} /></button>
         <Wordmark />
-        <nav className="desktop-nav mega-nav" aria-label="Primary navigation" onMouseLeave={() => setOpenMenu(undefined)}>
+        <nav className="desktop-nav mega-nav" aria-label="Primary navigation" onPointerEnter={preloadMenu} onMouseLeave={() => setOpenMenu(undefined)}>
           <NavLink to="/shop" end onMouseEnter={() => setOpenMenu(undefined)}>Shop all</NavLink>
           {categories.map((category) => <div className="mega-item" key={category.id} onMouseEnter={() => setOpenMenu(category.id)}
             onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(undefined) }}>

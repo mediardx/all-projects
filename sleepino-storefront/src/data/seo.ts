@@ -1,4 +1,4 @@
-import { priceText, productName, productPath, type Product } from './catalog'
+import { priceText, productName, productPath, type Product, seasonText } from './catalog'
 
 export const siteUrl = 'https://sleepino.in'
 
@@ -89,7 +89,7 @@ export function productSeo(product: Product) {
   const material = product.material ? ' Material: ' + product.material + '.' : ''
   const metaDescription = override?.metaDescription
     ?? shorten(shorten(name, 90) + '.' + material + ' From ' + priceText(product.price) + ' at Sleepino.', maxDescription)
-  return { title, metaDescription, description: override?.description ?? product.description }
+  return { title, metaDescription, description: override?.description ?? (product.description && seasonText(product.title, product.description)) }
 }
 
 export function breadcrumbJsonLd(trail: [string, string][]) {
@@ -130,3 +130,8 @@ export function productJsonLd(product: Product, ratings: number[] = []) {
     },
   }
 }
+
+export const postJsonLd = (post: { slug: string; title: string; description: string; date: string }) => ({
+  '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.description, datePublished: post.date,
+  mainEntityOfPage: siteUrl + '/blog/' + post.slug, author: { '@type': 'Organization', name: 'Sleepino' }, publisher: { '@type': 'Organization', name: 'Sleepino' },
+})

@@ -22,3 +22,9 @@ export function ProductPhoto({ product, src, alt = '', sizes, eager = false }: {
   if (image) return <CatalogImage key={image} src={image} alt={alt} eager={eager} />
   return <EditorialImage asset={productImage(product)} alt={alt} sizes={sizes} eager={eager} />
 }
+
+// The photo shown on hover. Satin pillow covers and sheets have a model shot fifth in their gallery.
+export function hoverImage(product: Pick<Product, 'title' | 'category' | 'images'>) {
+  const model = /satin/i.test(product.title) && (product.category === 'pillows' || product.category === 'sheets')
+  return (model ? product.images?.[4] : undefined) ?? product.images?.[1]
+}

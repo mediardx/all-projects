@@ -1,12 +1,17 @@
-.related-reviews { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-white-paper); color: var(--color-wine); }
-.related-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .8rem; }
-.related-score svg { color: #ffa41c; }
-.related-score a { text-decoration: underline; }
-.related-reviews figure { min-height: 108px; margin: 10px 0; animation: related-in .35s var(--ease-soft); }
-@keyframes related-in { from { opacity: 0; transform: translateY(10px); } }
-.related-stars { display: block; color: #ffa41c; font-size: .9rem; letter-spacing: 2px; }
-.related-reviews blockquote { margin: 2px 0 8px; font: 1.3rem/1.3 var(--font-editorial); }
-.related-reviews figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; }
-.related-reviews figcaption > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-rose); color: white; }
-.related-reviews figcaption small { display: inline-flex; align-items: center; gap: 3px; font-weight: 400; color: var(--color-muted); }
-.related-write { font-size: .8rem; font-weight: 600; text-decoration: underline; }
+.related-reviews { position: relative; margin-top: 16px; overflow: hidden; border: 1px solid var(--color-line); border-radius: 20px; background: white; color: var(--color-wine); box-shadow: 0 22px 36px -30px #48212c99; }
+.related-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 20px; background: linear-gradient(120deg, var(--color-wine), #6a3442); color: #fffaf5; }
+.related-head > b { font: 2.7rem/1 var(--font-editorial); }
+.related-head p { font-size: .78rem; opacity: .92; }
+.related-head p a { text-decoration: underline; }
+.related-stars { display: block; color: #ffa41c; font-size: .95rem; letter-spacing: 3px; }
+.related-write { margin-left: auto; padding: 9px 18px; border-radius: 30px; background: #fffaf5; color: var(--color-wine); font-size: .8rem; font-weight: 700; }
+.related-reviews figure { position: relative; margin: 0; padding: 22px 24px 8px 62px; min-height: 130px; animation: related-in .4s var(--ease-soft); }
+.related-reviews figure::before { content: '“'; position: absolute; top: 8px; left: 18px; color: #d9a79a; font: 4.6rem/1 var(--font-editorial); }
+@keyframes related-in { from { opacity: 0; transform: translateX(24px); } }
+.related-reviews blockquote { margin: 2px 0 14px; font: 1.4rem/1.35 var(--font-editorial); }
+.related-reviews figcaption { display: flex; align-items: center; gap: 11px; font-size: .88rem; }
+.related-reviews figcaption > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--color-rose); color: white; font-weight: 700; }
+.related-reviews figcaption small { display: flex; align-items: center; gap: 4px; font-weight: 400; color: var(--color-muted); }
+.related-nav { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 16px 14px; font-size: .75rem; color: var(--color-muted); }
+.related-nav button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--color-line); border-radius: 50%; }
+.related-nav button:hover { background: var(--color-wine); color: white; }

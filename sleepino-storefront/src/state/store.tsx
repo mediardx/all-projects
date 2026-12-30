@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { productName, variantLimit, type Product, type Variant } from '../data/catalog'
+import { loadCatalog, productName, variantLimit, type Product, type Variant } from '../data/catalog'
 
 export interface Selection {
   product: Pick<Product, 'id' | 'category' | 'title' | 'color' | 'price' | 'url' | 'compareAt' | 'material' | 'images' | 'sku'>
@@ -45,6 +45,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(storageKey, JSON.stringify(persisted)) } catch { /* private storage can be disabled */ }
   }, [persisted])
 
+  // A saved bag can be days old: refresh its prices and stock from the catalog once.
+  useEffect(() => {
+    if (!bag.length) return
+    loadCatalog().then(({ products }) => setPersisted((previous) => {
+      const next = previous.bag.flatMap((line) => {
+        const product = products.find((item) => item.id === line.product.id)
+        const variant = product?.variants.find((item) => item.id === line.variant.id)
+        if (!product || !variant?.available || variantLimit(variant) < 1) return []
+        return [{ product: snapshot(product), variant, quantity: Math.min(variantLimit(variant), line.quantity) }]
+      })
+      const changed = next.length !== previous.bag.length
+        || next.some((line, i) => line.variant.price !== previous.bag[i].variant.price || line.quantity !== previous.bag[i].quantity)
+      if (changed) setMessage('Your bag was updated with current prices and stock.')
+      return { ...previous, bag: next }
+    })).catch(() => { /* keep the saved bag if the catalog cannot be loaded */ })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   useEffect(() => {
     if (!message) return
     const timer = window.setTimeout(() => setMessage(''), 3500)
@@ -58,6 +76,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     message,
     add(product, variant, quantity) {
       if (!variant.available || quantity < 1 || variantLimit(variant) < 1) return
+      if ((bag.find((line) => line.variant.id === variant.id)?.quantity ?? 0) >= variantLimit(variant)) {
+        setMessage('All available pieces are already in your bag.')
+        return
+      }
       setPersisted((previous) => {
         const match = previous.bag.find((line) => line.variant.id === variant.id)
         const next = match

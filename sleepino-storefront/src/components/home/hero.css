@@ -1,6 +1,6 @@
 .home-hero { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; margin-top: 24px; min-height: 560px; padding-block: clamp(24px, 4vw, 56px); border-radius: 28px; overflow: hidden; background: linear-gradient(120deg, #f7e6dd, #efd5ca); color: var(--color-wine); }
 .home-hero-copy { padding-inline: clamp(20px, 3vw, 44px); }
-.home-hero h1 { margin: 14px 0; font: clamp(2.9rem, 5.2vw, 5.4rem)/.96 var(--font-editorial); letter-spacing: -.03em; }
+.home-hero h1 { margin: 14px 0; font: clamp(2.6rem, 4.2vw, 4.4rem)/.96 var(--font-editorial); letter-spacing: -.03em; }
 .home-hero h1 em { display: block; color: var(--color-rose); }
 .home-hero h1 + p { max-width: 36ch; line-height: 1.6; }
 .home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 26px; }

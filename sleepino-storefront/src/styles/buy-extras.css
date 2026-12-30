@@ -1,0 +1,58 @@
+.you-save { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 20px; background: #e4f1e6; color: #1f6b35; font-size: .82rem; font-weight: 700; }
+/* Warm colours mark the two ways to buy; nothing else on the page uses them. */
+.cta-bag, .buy-now { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 14px; font-size: 1.02rem; font-weight: 700; letter-spacing: .01em; transition: translate .2s, box-shadow .2s, filter .2s; }
+.cta-bag { background: linear-gradient(180deg, #ffc13b, #ffa412); color: #2b1206; box-shadow: 0 12px 22px -12px #e08600; }
+.buy-now { width: 100%; margin-top: 10px; background: linear-gradient(180deg, #d9480f, #b93a08); color: #fff; box-shadow: 0 12px 22px -12px #b93a08; }
+.cta-bag:hover:not(:disabled), .buy-now:hover:not(:disabled) { translate: 0 -2px; filter: brightness(1.05); }
+.cta-bag:disabled, .buy-now:disabled { opacity: .5; box-shadow: none; }
+.purchase-controls .quantity, .purchase-controls .detail-save { height: 56px; border-radius: 14px; background: white; }
+.pay-box { grid-column: 1 / -1; padding: 14px 16px; border: 1px solid #bfe0c6; border-radius: 14px; background: #f1f9f2; }
+.pay-box p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; color: #1f6b35; font-size: .78rem; }
+.pay-box p b { font-size: .86rem; }
+.buy-promises .pay-box span { font-size: inherit; }
+.product-detail-info .delivery-check { border-radius: 16px; }
+.product-detail-info .delivery-check .button, .product-detail-info .delivery-check input { border-radius: 10px; }
+.product-detail-info .variant span { border-radius: 10px; }
+.buy-promises { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.buy-promises a { display: flex; align-items: center; gap: 11px; height: 100%; padding: 11px 13px; border: 1px solid var(--color-line); border-radius: 14px; background: white; color: var(--color-wine); transition: border-color .2s; }
+.buy-promises a:hover { border-color: var(--color-wine); }
+.buy-promises svg { flex: none; }
+.buy-promises span { font-size: .74rem; color: var(--color-muted); }
+.buy-promises b { display: block; font-size: .85rem; color: var(--color-wine); }
+.share-link { display: inline-flex; align-items: center; gap: 7px; }
+.detail-photo { border-radius: 16px; }
+@media (hover: hover) {
+  .detail-photo img { transition: transform .35s var(--ease-soft); transform-origin: var(--zx, 50%) var(--zy, 50%); }
+  .detail-photo:hover img { transform: scale(1.7); }
+}
+.buy-bar { position: fixed; z-index: 40; left: 50%; bottom: 14px; translate: -50% 0; display: flex; align-items: center; gap: 18px; width: min(720px, calc(100% - 100px)); padding: 10px 10px 10px 20px; border: 1px solid var(--color-line); border-radius: 50px; background: #fffaf5f7; box-shadow: 0 18px 40px -18px #2a121899; animation: bar-up .3s var(--ease-soft); }
+.buy-bar p { flex: 1; min-width: 0; color: var(--color-wine); }
+.buy-bar b { display: block; overflow: hidden; font-size: .85rem; white-space: nowrap; text-overflow: ellipsis; }
+.buy-bar span { font-weight: 700; }
+.buy-bar .button { flex: none; border-radius: 40px; }
+@keyframes bar-up { from { opacity: 0; transform: translateY(30px); } }
+@media (max-width: 760px) {
+  .buy-bar { left: 10px; translate: none; width: calc(100% - 90px); padding-left: 16px; gap: 10px; }
+}
+
+/* One size for each level: buy buttons 60px and equal, supporting controls 46px. */
+.product-detail-info .purchase-controls { gap: 12px; }
+.qty-label { color: var(--color-wine); font-size: .9rem; font-weight: 700; }
+.product-detail-info .purchase-controls .quantity { height: 46px; border-radius: 12px; }
+.product-detail-info .purchase-controls .detail-save { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 46px; margin-left: auto; padding: 0 18px; border: 1px solid var(--color-line); border-radius: 12px; color: var(--color-wine); font-size: .88rem; font-weight: 600; }
+.buy-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.buy-actions .cta-bag, .buy-actions .buy-now { width: 100%; min-height: 60px; margin: 0; font-size: 1.08rem; }
+.product-detail-info .delivery-check .button { min-width: 110px; min-height: 46px; }
+.product-detail-info .delivery-check input { min-height: 46px; }
+.buy-bar .cta-bag { min-height: 48px; padding-inline: 28px; }
+@media (max-width: 420px) { .buy-actions { grid-template-columns: 1fr; } }
+.pay-box .pay-logos { font-size: .76rem; }
+
+.urgency { display: grid; gap: 8px; margin-top: 14px; }
+.urgency p { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #f3d2a6; border-radius: 12px; background: #fff6e9; color: #6b3410; font-size: .92rem; }
+.urgency .urgency-low { border-color: #f1b9a5; background: #fdeee8; color: #a5300a; }
+.urgency-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1f9d4a; animation: urgency-pulse 1.6s ease-out infinite; }
+@keyframes urgency-pulse { from { box-shadow: 0 0 0 0 #1f9d4a80; } to { box-shadow: 0 0 0 9px #1f9d4a00; } }
+@media (prefers-reduced-motion: reduce) { .urgency-dot { animation: none; } }
+.product-detail-info .purchase-controls .detail-save { white-space: nowrap; padding: 0 14px; }
+@media (max-width: 380px) { .qty-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

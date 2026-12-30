@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BadgeCheck, Star } from 'lucide-react'
+import { BadgeCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import { apiRequest } from '../../data/api'
 import { feedback } from '../../data/feedback'
 import { googleListing, googleReviews } from '../../data/googleReviews'
@@ -47,15 +47,28 @@ export function RelatedReviews({ productId, category }: { productId: string; cat
     return () => window.clearInterval(timer)
   }, [paused, voices.length])
 
-  const voice = voices[index % Math.max(voices.length, 1)]
+  const current = index % Math.max(voices.length, 1)
+  const voice = voices[current]
+  const step = (by: number) => setIndex((value) => (value + by + voices.length) % voices.length)
 
   return <div className="related-reviews" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-    <p className="related-score"><Star size={15} fill="currentColor" aria-hidden="true" /> <b>{googleListing.rating}</b> store rating · <a href={googleListing.url} target="_blank" rel="noreferrer">{googleListing.count} Google reviews</a></p>
-    {voice && <figure key={index}>
+    <header className="related-head">
+      <b>{googleListing.rating}</b>
+      <div>
+        <span className="related-stars" aria-hidden="true">★★★★★</span>
+        <p>Sleepino store rating · <a href={googleListing.url} target="_blank" rel="noreferrer">{googleListing.count} Google reviews</a></p>
+      </div>
+      <a className="related-write" href="#reviews">Write a review</a>
+    </header>
+    {voice && <figure key={current}>
       {voice.rating && <span className="related-stars" role="img" aria-label={voice.rating + ' out of 5 stars'}>{'★'.repeat(voice.rating)}</span>}
       <blockquote>{voice.text}</blockquote>
-      <figcaption><span aria-hidden="true">{voice.name.charAt(0).toUpperCase()}</span>{voice.name}<small><BadgeCheck size={13} aria-hidden="true" /> {voice.source}</small></figcaption>
+      <figcaption><span aria-hidden="true">{voice.name.charAt(0).toUpperCase()}</span><b>{voice.name}<small><BadgeCheck size={13} aria-hidden="true" /> {voice.source}</small></b></figcaption>
     </figure>}
-    <a className="related-write" href="#reviews">Write a review for this product</a>
+    {voices.length > 1 && <div className="related-nav">
+      <span aria-hidden="true">{current + 1} / {voices.length}</span>
+      <button type="button" aria-label="Previous review" onClick={() => step(-1)}><ChevronLeft size={17} aria-hidden="true" /></button>
+      <button type="button" aria-label="Next review" onClick={() => step(1)}><ChevronRight size={17} aria-hidden="true" /></button>
+    </div>}
   </div>
 }

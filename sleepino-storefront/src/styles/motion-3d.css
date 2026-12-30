@@ -17,8 +17,8 @@
 
   /* Headings and cards tip up into place as they scroll into view. */
   @supports (animation-timeline: view()) {
-    .product-grid, .collections-grid, .category-grid, .footer-scene ul { perspective: 1200px; }
-    main section h2, .product-card, .category-card, .contact-card, .footer-scene li, .editorial-feature, .look-card {
+    .collections-grid, .category-grid, .footer-scene ul { perspective: 1200px; }
+    main section h2, .category-card, .contact-card, .footer-scene li, .editorial-feature, .look-card {
       animation: tip-up linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; transform-origin: 50% 100%;
     }
     @keyframes tip-up { from { opacity: .15; rotate: x 28deg; scale: .9; } }

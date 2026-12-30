@@ -1,8 +1,11 @@
 import { productName, productPath, priceText, type Product } from './catalog'
-import { categories, edits, officialId, shopPath } from './collections'
+import posts from './blogs.json'
+import { categories, edits, inCollection, officialId, shopPath } from './collections'
+import { hubCopy } from './hubCopy'
+import { markdownHtml } from './markdown'
 import faqs from './faqs.json'
 import policyContent from './policyContent.json'
-import { breadcrumbJsonLd, productJsonLd, productSeo, siteUrl } from './seo'
+import { breadcrumbJsonLd, postJsonLd, productJsonLd, productSeo, siteUrl } from './seo'
 import { contact, policies } from './store'
 
 export interface PageMeta {
@@ -28,7 +31,7 @@ interface Entry { title: string; heading: string; description: string }
 const entry = (title: string, heading: string, description: string): Entry => ({ title, heading, description })
 
 export const staticMeta: Record<string, Entry> = {
-  '/': entry(homeTitle, 'Bed sheets so soft, you’ll rush home.', 'Shop Sleepino bed sheets, fitted sheets, comforters, dohars and pillow covers in cotton, microfiber and satin. Delivery across India.'),
+  '/': entry(homeTitle, 'Soft bed sheets, made for Indian homes.', 'Shop Sleepino bed sheets, fitted sheets, comforters, dohars and pillow covers in cotton, microfiber and satin. Delivery across India.'),
   '/shop': entry('Shop All Bedding Online', 'Shop all bedding', 'Browse all Sleepino bedding: bed sheets, fitted sheets, comforters, pillow covers, bed skirts, pillows and curtains.'),
   '/shop/sheets': entry('Bed Sheets Online in India', 'Bed sheets', 'Buy cotton, microfiber, satin, printed and round elastic bed sheets in single, double and king sizes. Delivery across India.'),
   '/shop/comforters': entry('Comforters & Dohars Online', 'Comforters', 'Microfiber comforters and dohars from 100 to 600 GSM for AC rooms, all seasons and winter. Single, double and king sizes.'),
@@ -52,6 +55,12 @@ for (const category of categories) {
 }
 for (const edit of edits) staticMeta[shopPath(edit.id)] ??= entry(edit.name + ' Bedding', edit.name, 'Explore ' + edit.name.toLowerCase() + ' from Sleepino, with delivery across India.')
 
+// The old satin sheet listing is now part of the satin bedsheets hub.
+delete staticMeta['/shop/satin-sheets']
+for (const [path, hub] of Object.entries(hubCopy)) staticMeta[path] = entry(hub.title, hub.heading, hub.description)
+staticMeta['/blog'] = entry('Sleep Guides', 'Sleep guides', 'Simple guides to dohars, comforters and bed sheets from Sleepino.')
+for (const post of posts) staticMeta['/blog/' + post.slug] = entry(post.seoTitle, post.title, post.description)
+
 const privatePaths = /^\/(admin|checkout|bag|orders|saved|search)(\/|$)/
 
 const organization = {
@@ -67,6 +76,7 @@ const website = {
 function trail(path: string): [string, string][] {
   const parent = categories.find((category) => category.sub.some(([id]) => shopPath(id) === path))
   return [['Home', '/'],
+    ...(path.startsWith('/blog/') ? [['Sleep guides', '/blog'] as [string, string]] : []),
     ...(path.startsWith('/shop/') ? [['Shop', '/shop'] as [string, string]] : []),
     ...(parent ? [[parent.name, shopPath(parent.id)] as [string, string]] : []),
     [staticMeta[path].heading, path]]
@@ -75,6 +85,8 @@ function trail(path: string): [string, string][] {
 /** Schema for a fixed page. FAQ schema is added separately by the Faq component. */
 export function routeSchema(path: string): object[] {
   if (path === '/') return [organization, website]
+  const post = posts.find((item) => '/blog/' + item.slug === path)
+  if (post) return [postJsonLd(post), breadcrumbJsonLd(trail(path))]
   return staticMeta[path] ? [breadcrumbJsonLd(trail(path))] : []
 }
 
@@ -94,11 +106,7 @@ const productLinks = (products: Product[]) => list(products.map((product) => lin
 
 function collectionProducts(path: string, products: Product[]) {
   const id = path.split('/')[2]
-  if (!id) return products
-  if (categories.some((category) => category.id === id)) return products.filter((product) => product.category === id)
-  const edit = edits.find((item) => item.id === id)
-  const official = edit?.official ?? categories.flatMap((category) => [...category.sub]).find((sub) => sub[0] === id)?.[2]
-  return products.filter((product) => product.collections.includes(officialId(official ?? '') ?? ''))
+  return id ? products.filter((product) => inCollection(product, id)) : products
 }
 
 const redirect = (location: string): PageMeta => ({ status: 301, location, title: '', description: '', canonical: '', noindex: true, image: '', jsonLd: [], html: '' })
@@ -110,9 +118,11 @@ const plain = (status: 200 | 404, title: string, path: string, noindex = true): 
 function redirectTarget(path: string) {
   if (path.length > 1 && path.endsWith('/')) return path.replace(/\/+$/, '') || '/'
   if (path === '/contact-us') return '/contact'
+  if (path === '/shop/satin-sheets') return '/shop/satin-bedsheets'
   if (path === '/featured/all-products') return '/shop'
   if (path === '/featured/new-arrivals') return '/shop?sort=new'
   if (path === '/featured/best-sellers') return '/shop/spotlight'
+  for (const edit of edits) if (edit.official && path.endsWith('/collection/' + officialId(edit.official))) return shopPath(edit.id)
   const original = path.match(/^\/[^/]+\/collection\/([^/]+)$/)?.[1]
   if (!original) return
   for (const category of categories) {
@@ -135,7 +145,9 @@ export function pageMeta(path: string, products: Product[], reviews: Rating[] = 
     const product = products.find((item) => item.id === productId)
     if (!product) return complete ? plain(404, 'Product unavailable', path) : plain(200, 'Sleepino bedding', path, false)
     const canonical = productPath(product)
-    if (path !== canonical) return redirect(canonical)
+    // An old /slug/catalogue/id/sku link names a size; carry it across the redirect.
+    const sku = path.match(/^\/[^/]+\/catalogue\/[^/]+\/([^/]+)/)?.[1]
+    if (path !== canonical) return redirect(canonical + (sku ? '?sku=' + encodeURIComponent(sku) : ''))
     const seo = productSeo(product)
     const category = categories.find((item) => item.id === product.category)
     const items: [string, string][] = [['Home', '/'], ['Shop', '/shop'], ...(category ? [[category.name, shopPath(category.id)] as [string, string]] : []), [seo.title, canonical]]
@@ -157,6 +169,8 @@ export function pageMeta(path: string, products: Product[], reviews: Rating[] = 
   }
 
   const page = staticMeta[path]
+  const post = posts.find((item) => '/blog/' + item.slug === path)
+  const hub = hubCopy[path]
   if (!page) {
     if (privatePaths.test(path)) return plain(200, 'Sleepino', path)
     return plain(404, 'Page not found', path)
@@ -173,6 +187,9 @@ export function pageMeta(path: string, products: Product[], reviews: Rating[] = 
       + (path === '/' || path === '/collections' ? list(categories.map((category) => link(shopPath(category.id), category.name)
         + list(category.sub.map(([id, name]) => link(shopPath(id), name))))) : '')
       + (path === '/shop' || path.startsWith('/shop/') ? productLinks(collectionProducts(path, products).slice(0, 100)) : '')
+      + (post ? markdownHtml(post.body) : '')
+      + (path === '/blog' ? list(posts.map((item) => link('/blog/' + item.slug, item.title))) : '')
+      + (hub ? '<p>' + escape(hub.intro) + '</p>' + hub.sections.map(([name, text]) => '<h2>' + escape(name) + '</h2><p>' + escape(text) + '</p>').join('') + list(hub.links.map(([name, href]) => link(href, name))) : '')
       + blocks.map((block) => block.items ? list(block.items.map(escape)) : block.type === 'h2' ? '<h2>' + escape(block.text ?? '') + '</h2>' : '<p>' + escape(block.text ?? '') + '</p>').join('')
       + (faq ? '<h2>Frequently asked questions</h2>' + faq.mainEntity.map((item) => '<h3>' + escape(item.name) + '</h3><p>' + escape(item.acceptedAnswer.text) + '</p>').join('') : ''),
   }
