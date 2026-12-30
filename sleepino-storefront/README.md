@@ -4,9 +4,11 @@ A standalone React, TypeScript, Vite and MongoDB storefront. Public catalog imag
 
 For Cloudflare Free deployment, see [CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md).
 
+For performance measurements and audit commands, see [PERFORMANCE.md](./PERFORMANCE.md).
+
 ## Local development
 
-Use Node.js 20.19+ or 22.12+ and a running MongoDB instance.
+Use Node.js 22.19+ and a running MongoDB instance. The performance audit tools require this minimum version.
 
     npm ci
     Copy-Item .env.example .env

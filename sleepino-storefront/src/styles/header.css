@@ -1,7 +1,7 @@
 .mega-nav { position: relative; }
 .mega-item { display: flex; align-items: center; gap: 1px; min-height: 52px; }
 .mega-item > a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
-.mega-item > button { display: grid; place-items: center; width: 20px; height: 30px; }
+.mega-item > button { display: grid; place-items: center; width: 26px; height: 30px; }
 .mega-item > button[aria-expanded="true"] svg { rotate: 180deg; }
 .mega-panel { position: absolute; z-index: 20; top: 100%; left: 50%; translate: -50% 0; padding: 18px; width: max-content; max-width: min(92vw, 720px); background: var(--color-white-paper); border: 1px solid var(--color-line); border-top: 3px solid var(--color-wine); border-radius: 0 0 16px 16px; box-shadow: 0 18px 40px #48252d26; }
 .menu-tiles { display: grid; grid-template-columns: repeat(4, 140px); gap: 14px; }

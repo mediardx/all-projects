@@ -7,3 +7,15 @@
 
 /* Skip laying out and animating long sections until they are near the screen. */
 .voices, .faq { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+
+/* Reserve space for deferred home sections while their code and data load. */
+.section-reserve { min-height: var(--reserve-desktop); }
+.deferred-load:focus { position: fixed; z-index: 10; top: 1rem; left: 1rem; width: auto; height: auto; padding: .75rem 1rem; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; background: var(--paper, white); color: var(--ink, #222); }
+@media (max-width: 760px) { .section-reserve { min-height: var(--reserve-mobile); } }
+.product-card, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+.site-footer { contain-intrinsic-size: auto 1100px; }
+
+/* Avoid perpetual compositing on touch devices and keep the headline immediately visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-copy > * { animation: none; }
+}

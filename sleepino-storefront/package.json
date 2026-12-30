@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,13 @@
     "typecheck": "tsc -b --pretty false && tsc -p tsconfig.server.json --pretty false && tsc -p tsconfig.cloudflare.json --pretty false",
     "deploy:cloudflare": "npm run build && node scripts/deploy-cloudflare.mjs",
     "test:payments": "node --import tsx --test tests/payments.test.ts",
+    "test:catalog": "node --import tsx --test tests/catalog-performance.test.ts",
+    "perf:bundle": "vite build --mode analyze",
+    "perf:profile:build": "vite build --mode profile",
+    "perf:profile": "node scripts/react-profile.mjs",
+    "perf:audit": "node scripts/perf-audit.mjs",
+    "test:ui": "node scripts/smoke-ui.mjs",
+    "optimize:images": "node scripts/optimize-product-images.mjs",
     "configure:payments": "node scripts/configure-payments.mjs",
     "start": "tsx server/index.ts",
     "seed:catalog": "tsx server/seedCatalog.ts"
@@ -25,7 +32,6 @@
     "express": "^5.3.0",
     "lucide-react": "^0.577.0",
     "mongodb": "^7.10.0",
-    "motion": "^12.43.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.13.0",
@@ -41,6 +47,10 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.4",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "lighthouse": "^13.9.1",
+    "puppeteer-core": "^26.3.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.2.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.0",

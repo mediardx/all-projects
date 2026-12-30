@@ -1,7 +1,10 @@
-# Product photos and built files have unique names, so browsers can keep them.
-/products/*
-  Cache-Control: public, max-age=31536000, immutable
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+/products/*
+  Cache-Control: public, max-age=31536000, immutable
 /images/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

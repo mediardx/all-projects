@@ -19,3 +19,8 @@
   .home-hero-layers { height: 320px; margin: 26px 16px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .home-hero-layers img { animation: none; } }
+
+.home-hero-layers img { animation: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-hero-layers img { animation: hero-float 7s ease-in-out 2 alternate; }
+}

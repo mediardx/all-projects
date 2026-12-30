@@ -10,14 +10,14 @@ import { ProductPhoto } from '../components/ProductPhoto'
 import { RelatedReviews } from '../components/product/RelatedReviews'
 import { DeliveryCheck, RatingSummary, SleepAdvice } from '../components/product/ProductExtras'
 import { categories, shopPath } from '../data/collections'
-import { priceText, productName, productPath, variantLimit, type Product } from '../data/catalog'
+import { priceText, productName, productPath, variantLimit, type ProductDetailData } from '../data/catalog'
 import { breadcrumbJsonLd, productJsonLd, productSeo } from '../data/seo'
 import { contact } from '../data/store'
-import { useCatalog } from '../data/useCatalog'
+import { useProduct } from '../data/useCatalog'
 import { ProductReviews } from './Reviews'
 import { useStore } from '../state/store'
 
-function ProductDetails({ product, otherProducts, sku }: { product: Product; otherProducts: Product[]; sku?: string }) {
+function ProductDetails({ product, alternatives, relatedItems, sku }: ProductDetailData & { sku?: string }) {
   const category = categories.find((item) => item.id === product.category)
   const matchedSku = product.variants.find((item) => item.id === (sku ?? product.url.split('/').at(-1)))
   const defaultVariant = matchedSku ?? product.variants.find((item) => item.available && item.price === product.price)
@@ -42,11 +42,6 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
   const pictured = [activeColour, product.material.toLowerCase(), category?.name.toLowerCase() ?? 'bedding'].filter(Boolean).join(' ')
   const helpMessage = 'Hello Sleepino, could you help me with ' + name + '? ' + (variant?.sku || product.sku || '')
   const quantityLimit = variant ? variantLimit(variant) : 0
-  const related = otherProducts.filter((item) => item.id !== product.id && item.category === product.category)
-  const similar = related.filter((item) => item.material === product.material)
-  const alternatives = [...new Map(similar.filter((item) => item.color && item.color !== product.color && item.collections.some((id) => product.collections.includes(id)))
-    .map((item) => [item.color, item])).values()].slice(0, 5)
-  const relatedItems = [...new Map([...similar, ...related].map((item) => [item.id, item])).values()].slice(0, 4)
 
   return <div className="shell route-shell">
     <PageTitle title={seo.title} description={seo.metaDescription} path={productPath(product)} jsonLd={[productJsonLd(product, ratings), breadcrumbJsonLd([
@@ -133,10 +128,10 @@ export default function ProductPage() {
   const { id, sku: pathSku } = useParams()
   const [params] = useSearchParams()
   const sku = pathSku ?? params.get('sku') ?? undefined
-  const catalog = useCatalog()
+  const catalog = useProduct(id ?? '')
   if (catalog.status === 'loading') return <Loading message="Loading product details…" />
   if (catalog.status === 'error') return <CatalogError retry={catalog.retry} />
-  const found = catalog.data.products.find((item) => item.id === id)
+  const found = catalog.data
   if (!found) return <div className="shell route-shell"><PageTitle title="Product unavailable" noindex /><Empty title="We couldn't find that item."><Link className="button button-primary" to="/shop">Back to bedding</Link></Empty></div>
-  return <ProductDetails key={found.id + (sku ?? '')} product={found} otherProducts={catalog.data.products} sku={sku} />
+  return <ProductDetails key={found.product.id + (sku ?? '')} {...found} sku={sku} />
 }

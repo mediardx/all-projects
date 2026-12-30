@@ -1,6 +1,7 @@
 import { priceText, productName, productPath, type Product, seasonText } from './catalog'
 
-export const siteUrl = 'https://sleepino.in'
+import { siteUrl } from './site'
+export { siteUrl } from './site'
 
 interface ProductSeo {
   title: string

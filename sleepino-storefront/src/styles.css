@@ -203,7 +203,10 @@ img { display: block; max-width: 100%; }
 .empty-state h2 { color: var(--color-wine); font: clamp(2.2rem, 4.4vw, 3.8rem)/1 var(--font-editorial); }
 .empty-state > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 13px; }
 .empty-state p { flex-basis: 100%; color: var(--color-muted); margin-bottom: 5px; }
-.loading { min-height: 48vh; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--color-wine); }
+.loading { min-height: 48vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: var(--color-wine); padding: 24px; }
+.loading-label { display: flex; align-items: center; gap: 12px; }
+.loading-skeleton { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(420px, 100%); }
+.loading-skeleton i { aspect-ratio: 4 / 3; border-radius: 12px; background: var(--color-petal); }
 .spinner { width: 20px; height: 20px; border: 2px solid var(--color-line); border-top-color: var(--color-wine); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

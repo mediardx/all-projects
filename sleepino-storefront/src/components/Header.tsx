@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { categories, shopPath } from '../data/collections'
-import { useStore } from '../state/store'
+import { useBagCount } from '../state/store'
 import { Dialog } from './Dialog'
 import { MenuTiles, preloadMenu } from './layout/MenuTiles'
 import { Wordmark } from './ui'
@@ -10,13 +10,7 @@ import { Wordmark } from './ui'
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string>()
-  // Fetch the menu photos once the page is quiet, so dropdowns open with pictures already there.
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches) return
-    const timer = window.setTimeout(preloadMenu, 1500)
-    return () => window.clearTimeout(timer)
-  }, [])
-  const { count } = useStore()
+  const count = useBagCount()
   const [drawerGroup, setDrawerGroup] = useState<string>()
   const { pathname } = useLocation()
 
@@ -47,7 +41,7 @@ export function Header() {
           <NavLink to="/shop" end onMouseEnter={() => setOpenMenu(undefined)}>Shop all</NavLink>
           {categories.map((category) => <div className="mega-item" key={category.id} onMouseEnter={() => setOpenMenu(category.id)}
             onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(undefined) }}>
-            <NavLink to={shopPath(category.id)} onClick={() => setOpenMenu(undefined)}>{category.id === 'more' ? 'More' : category.name}</NavLink>
+            <NavLink to={shopPath(category.id)} onClick={() => setOpenMenu(undefined)}>{category.id === 'more' ? 'More for the bedroom' : category.name}</NavLink>
             <button type="button" aria-label={'Show ' + category.name + ' menu'} aria-expanded={openMenu === category.id}
               onClick={() => setOpenMenu(openMenu === category.id ? undefined : category.id)}><ChevronDown aria-hidden="true" size={14} /></button>
             {openMenu === category.id && <div className="mega-panel"><MenuTiles category={category} onSelect={() => setOpenMenu(undefined)} /></div>}
@@ -58,7 +52,7 @@ export function Header() {
           <Link to="/search" className="icon-button" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
           <Link to="/orders" className="icon-button wide-action" aria-label="My orders"><UserRound size={20} aria-hidden="true" /></Link>
           <Link to="/saved" className="icon-button wide-action" aria-label="Saved items"><Heart size={20} aria-hidden="true" /></Link>
-          <Link to="/bag" className="icon-button bag-button" aria-label={count ? 'Bag, ' + count + ' items' : 'Bag'}><ShoppingBag size={21} aria-hidden="true" /><span aria-hidden="true">{count}</span></Link>
+          <Link to="/bag" className="icon-button bag-button" aria-label={'Bag, ' + count + (count === 1 ? ' item' : ' items')}><ShoppingBag size={21} aria-hidden="true" /><span aria-hidden="true">{count}</span></Link>
         </nav>
       </div>
     </header>

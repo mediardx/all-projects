@@ -7,6 +7,7 @@ import { contact, marketplaces } from '../../data/store'
 import { look } from '../../data/homeCatalog'
 import { useHomeCatalog } from '../../data/useCatalog'
 import { useStore } from '../../state/store'
+import { productImageSources } from '../../data/images'
 import '../../styles/shop-the-look.css'
 import '../../styles/marketplace-ticker.css'
 
@@ -22,7 +23,7 @@ function SpotCard({ product, x, y, onClose }: { product: Product; x: number; y: 
   // The card opens above its hotspot and leans inwards so it stays inside the photo.
   return <div className="look-card" role="dialog" aria-label={title} style={{ left: x + '%', bottom: 'calc(' + (100 - y) + '% + 28px)', translate: -x + '% 0' }}>
     <button type="button" className="look-close" aria-label="Close" onClick={onClose}><X size={16} aria-hidden="true" /></button>
-    <Link className="look-card-photo" to={productPath(product)} tabIndex={-1}>{product.images?.[0] && <img src={product.images[0]} alt="" />}</Link>
+    <Link className="look-card-photo" to={productPath(product)} tabIndex={-1}>{product.images?.[0] && <img {...productImageSources(product.images[0], '100px')} alt="" width="100" height="125" />}</Link>
     <div>
       <Link className="look-card-title" to={productPath(product)}>{title}</Link>
       <p className="price"><span>{priceText(variant.price)}</span>{product.compareAt > variant.price && <del>{priceText(product.compareAt)}</del>}</p>
@@ -58,9 +59,9 @@ export function ShopTheLook() {
     <div className="look">
       <div className="look-photo">
         <div className="look-frame">
-        <img src={images + 'hero-1440.webp'} alt="Bed styled with a wine cover and ivory sheet" width="1440" height="960" loading="lazy" />
+        <img src={images + 'hero-960.webp'} srcSet={images + 'hero-640.webp 640w, ' + images + 'hero-960.webp 960w, ' + images + 'hero-1440.webp 1440w'} sizes="(max-width: 760px) 92vw, 65vw" alt="Bed styled with a wine cover and ivory sheet" width="1440" height="960" loading="lazy" decoding="async" />
         {items.map((item, index) => <button key={item.id} type="button" className="look-spot" style={{ left: item.x + '%', top: item.y + '%' }}
-          aria-expanded={active === item.id} aria-label={'Show ' + productSeo(item.product).title} onClick={() => setActive(item.id)}
+          aria-expanded={active === item.id} aria-label={(index + 1) + '. Show ' + productSeo(item.product).title} onClick={() => setActive(item.id)}
           onMouseEnter={() => setActive(item.id)}>{index + 1}</button>)}
         </div>
         {open && <SpotCard key={open.id} product={open.product} x={open.x} y={open.y} onClose={() => setActive(undefined)} />}
@@ -68,7 +69,7 @@ export function ShopTheLook() {
       <div className="look-list">
         <ol>{items.map((item, index) => <li key={item.id} data-active={active === item.id || undefined}>
           <span className="look-number">{index + 1}</span>
-          {item.product.images?.[0] && <img src={item.product.images[0]} alt="" loading="lazy" />}
+          {item.product.images?.[0] && <img {...productImageSources(item.product.images[0], '80px')} alt="" width="80" height="100" loading="lazy" decoding="async" />}
           <Link to={productPath(item.product)}>{productSeo(item.product).title || productName(item.product)}<strong>{priceText(defaultVariant(item.product)!.price)}</strong></Link>
         </li>)}</ol>
         <p className="muted small">Styled photo. Colours and sizes are on each product page.</p>

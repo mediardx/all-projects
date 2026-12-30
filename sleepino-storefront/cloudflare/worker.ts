@@ -1,3 +1,4 @@
+import { pageMeta } from '../src/data/pageMeta'
 import { DurableObject } from 'cloudflare:workers'
 import { handleAsNodeRequest } from 'cloudflare:node'
 import { createServer } from 'node:http'
@@ -126,17 +127,24 @@ async function polish(request: Request, env: Env, url: URL) {
 }
 
 // Adds each URL's title, description, schema and readable content to the app shell before it is sent.
-async function page(request: Request, env: Env, url: URL): Promise<Response> {
+async function page(request: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
   const shell = () => env.ASSETS.fetch(new Request(new URL('/', url), { headers: { accept: 'text/html' } }))
+  const cacheable = request.method === 'GET' && !url.search && !request.headers.has('authorization') && !request.headers.has('cookie')
+  if (cacheable) {
+    const cached = await caches.default.match(request)
+    if (cached) return cached
+  }
   let meta: PageMeta
-  try {
-    // A slow database must not hold the page back: serve the plain shell instead.
-    const result = await Promise.race([internal(env, 'page-meta?path=' + encodeURIComponent(url.pathname)),
-      scheduler.wait(4000).then(() => Response.error())])
-    if (!result.ok) return shell()
-    meta = await result.json()
-  } catch {
-    return shell()
+  const needsCatalog = /^\/(?:shop(?:\/|$)|product\/|[^/]+\/catalogue\/)/.test(url.pathname)
+  if (!needsCatalog) {
+    meta = pageMeta(url.pathname, [])
+  } else {
+    try {
+      const result = await Promise.race([internal(env, 'page-meta?path=' + encodeURIComponent(url.pathname)),
+        scheduler.wait(4000).then(() => Response.error())])
+      if (!result.ok) return shell()
+      meta = await result.json()
+    } catch { return shell() }
   }
   if (meta.status === 301) return Response.redirect(new URL(meta.location! + (meta.location!.includes('?') ? '' : url.search), url).href, 301)
 
@@ -160,12 +168,14 @@ async function page(request: Request, env: Env, url: URL): Promise<Response> {
     .transform(await shell())
   const headers = new Headers(rewritten.headers)
   headers.delete('etag')
-  headers.set('cache-control', 'public, max-age=0, must-revalidate')
-  return new Response(rewritten.body, { status: meta.status, headers })
+  headers.set('cache-control', cacheable && !meta.noindex ? 'public, max-age=60' : 'private, no-store')
+  const response = new Response(rewritten.body, { status: meta.status, headers })
+  if (cacheable && !meta.noindex && meta.status === 200) ctx.waitUntil(caches.default.put(request, response.clone()).catch(() => {}))
+  return response
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     if (url.hostname.startsWith('www.')) {
       url.hostname = url.hostname.slice(4)
@@ -189,7 +199,7 @@ export default {
     }
     if (url.pathname === '/sitemap.xml') return internal(env, 'sitemap')
     const isPage = (request.method === 'GET' || request.method === 'HEAD') && !/\.[a-z0-9]{2,11}$/i.test(url.pathname)
-    return isPage ? page(request, env, url) : env.ASSETS.fetch(request)
+    return isPage ? page(request, env, url, ctx) : env.ASSETS.fetch(request)
   },
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
     if (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET) {

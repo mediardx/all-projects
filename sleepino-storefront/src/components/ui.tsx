@@ -1,9 +1,7 @@
-import type { PointerEvent } from 'react'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { homeTitle, routeSchema, staticMeta } from '../data/pageMeta'
-import { siteUrl } from '../data/seo'
+import { homeTitle, siteUrl } from '../data/site'
 
 export function Wordmark() {
   return <Link to="/" className="wordmark" aria-label="Sleepino home"><span>Sleepino<span className="wordmark-dot">.</span></span></Link>
@@ -30,39 +28,53 @@ export function Breadcrumb({ items }: { items: Array<{ label: string; to?: strin
 export function PageTitle({ title, description, path, jsonLd, noindex: hidden }: { noindex?: boolean; title: string; description?: string; path?: string; jsonLd?: object | object[] }) {
   const location = useLocation()
   const route = path ?? location.pathname
-  const page = staticMeta[route]
-  const heading = !title ? homeTitle : (page?.title ?? title) + ' | Sleepino'
-  const summary = page?.description ?? description ?? staticMeta['/'].description
-  const canonical = siteUrl + route
-  const noindex = hidden ?? (!page && !route.startsWith('/product/'))
-  const schema = jsonLd ? [jsonLd].flat() : routeSchema(route)
-  const structuredData = JSON.stringify(schema)
-
+  const schemaInput = JSON.stringify(jsonLd)
   useEffect(() => {
-    // Replace whatever the Worker rendered for the first page load.
-    document.head.querySelectorAll('[data-ssr]').forEach((node) => node.remove())
-    document.title = heading
-    const set = (selector: string, value: string) => document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', value)
-    set('meta[name="description"]', summary)
-    set('meta[property="og:title"]', heading)
-    set('meta[property="og:description"]', summary)
-    set('meta[property="og:url"]', canonical)
-    const robots = document.createElement('meta')
-    robots.name = 'robots'
-    robots.content = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1'
-    const link = document.createElement('link')
-    link.rel = 'canonical'
-    link.href = canonical
-    const scripts = (JSON.parse(structuredData) as object[]).map((item) => {
-      const script = document.createElement('script')
-      script.type = 'application/ld+json'
-      script.textContent = JSON.stringify(item)
-      return script
-    })
-    const added = [robots, link, ...scripts]
-    document.head.append(...added)
-    return () => added.forEach((node) => node.remove())
-  }, [heading, summary, canonical, noindex, structuredData])
+    let active = true
+    let idle: number | undefined
+    let timer: number | undefined
+    const apply = async () => {
+      const { staticMeta, routeSchema } = await import('../data/pageMeta')
+      if (!active) return
+      const page = staticMeta[route]
+      const heading = !title ? homeTitle : (page?.title ?? title) + ' | Sleepino'
+      const summary = page?.description ?? description ?? staticMeta['/'].description
+      const canonical = siteUrl + route
+      const noindex = hidden ?? (!page && !route.startsWith('/product/'))
+      const schema = schemaInput ? [JSON.parse(schemaInput)].flat() : routeSchema(route)
+      document.head.querySelectorAll('[data-ssr]').forEach((node) => node.remove())
+      document.title = heading
+      const set = (selector: string, value: string) => document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', value)
+      set('meta[name="description"]', summary)
+      set('meta[property="og:title"]', heading)
+      set('meta[property="og:description"]', summary)
+      set('meta[property="og:url"]', canonical)
+      const robots = document.createElement('meta')
+      robots.name = 'robots'
+      robots.content = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1'
+      const link = document.createElement('link')
+      link.rel = 'canonical'
+      link.href = canonical
+      const scripts = schema.map((item: object) => {
+        const script = document.createElement('script')
+        script.type = 'application/ld+json'
+        script.textContent = JSON.stringify(item)
+        return script
+      })
+      added = [robots, link, ...scripts]
+      document.head.append(...added)
+    }
+    let added: HTMLElement[] = []
+    // The edge already supplies the first page's metadata. Defer client-only SEO work on home.
+    if (route === '/' && 'requestIdleCallback' in window) idle = window.requestIdleCallback(() => { void apply().catch(() => {}) }, { timeout: 2500 })
+    else timer = window.setTimeout(() => { void apply().catch(() => {}) }, 0)
+    return () => {
+      active = false
+      if (idle !== undefined) window.cancelIdleCallback(idle)
+      if (timer !== undefined) window.clearTimeout(timer)
+      added.forEach((node) => node.remove())
+    }
+  }, [route, title, description, hidden, schemaInput])
   return null
 }
 
@@ -92,38 +104,31 @@ const companions: Record<string, [string, string]> = {
   skirts: ['fitted', 'satin-white'], more: ['pillows', 'skirts'], hero: ['fitted', 'pillows'],
 }
 
-// Leans the banner towards the mouse. Touch screens and reduced-motion users keep it flat.
-function tilt(event: PointerEvent<HTMLElement>) {
-  const card = event.currentTarget
-  if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const box = card.getBoundingClientRect()
-  card.style.setProperty('--x', String((event.clientX - box.left) / box.width - .5))
-  card.style.setProperty('--y', String((event.clientY - box.top) / box.height - .5))
-}
-function level(event: PointerEvent<HTMLElement>) {
-  event.currentTarget.style.removeProperty('--x')
-  event.currentTarget.style.removeProperty('--y')
-}
-
 export function PageHeading({ title, eyebrow, children }: { title: string; eyebrow?: string; children?: ReactNode }) {
   const { pathname } = useLocation()
   const [, photo, layout, line] = banners.find(([pattern]) => pattern.test(pathname)) ?? []
   const images = import.meta.env.BASE_URL + 'images/'
   const file = (name: string) => images + name + (name === 'hero' ? '-960.webp' : '-840.webp')
-  return <header className={photo ? 'page-heading page-hero hero-' + layout : 'page-heading'} onPointerMove={photo ? tilt : undefined} onPointerLeave={photo ? level : undefined}>
+  const sources = (name: string) => name === 'hero'
+    ? images + 'hero-640.webp 640w, ' + images + 'hero-960.webp 960w, ' + images + 'hero-1440.webp 1440w'
+    : images + name + '-320.webp 320w, ' + images + name + '-560.webp 560w, ' + images + name + '-840.webp 840w'
+  return <header className={photo ? 'page-heading page-hero hero-' + layout : 'page-heading'}>
     <div className="page-hero-copy">
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
       {(line || children) && <div className="page-lead">{line ?? children}</div>}
     </div>
     {photo && (layout === 'arches'
-      ? <div className="page-hero-arches">{[companions[photo]?.[0] ?? photo, photo, companions[photo]?.[1] ?? photo].map((name, i) => <img key={i} src={file(name)} alt="" />)}</div>
-      : <img src={file(photo)} alt="" width="840" height="560" fetchPriority="high" />)}
+      ? <div className="page-hero-arches">{[companions[photo]?.[0] ?? photo, photo, companions[photo]?.[1] ?? photo].map((name, i) => <img key={i} src={file(name)} srcSet={sources(name)} sizes="(max-width: 760px) 28vw, 20vw" alt="" width="560" height="700" />)}</div>
+      : <img src={file(photo)} srcSet={sources(photo)} sizes="(max-width: 760px) 92vw, 48vw" alt="" width="840" height="560" fetchPriority="high" />)}
   </header>
 }
 
 export function Loading({ message = 'Loading the store…' }: { message?: string }) {
-  return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{message}</div>
+  return <div className="loading" role="status">
+    <div className="loading-label"><span className="spinner" aria-hidden="true" />{message}</div>
+    <div className="loading-skeleton" aria-hidden="true"><i /><i /><i /></div>
+  </div>
 }
 
 export function Empty({ title, children }: { title: string; children: ReactNode }) {

@@ -43,6 +43,31 @@ export interface Catalog {
   menu?: Record<string, string>
 }
 
+export interface ProductDetailData {
+  product: Product
+  alternatives: Product[]
+  relatedItems: Product[]
+}
+
+const productCache = new Map<string, { until: number; request: Promise<ProductDetailData | null> }>()
+
+export function loadProduct(id: string) {
+  const cached = productCache.get(id)
+  if (cached && cached.until > Date.now()) return cached.request
+  const request = fetch(import.meta.env.BASE_URL + 'api/catalog/product/' + encodeURIComponent(id), { signal: AbortSignal.timeout(15000) })
+    .then(async (response) => {
+      if (response.status === 404 && response.headers.get('content-type')?.includes('application/json')) return null
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Product unavailable.')
+      return response.json() as Promise<ProductDetailData>
+    }).catch((error: unknown) => {
+      if (productCache.get(id)?.request === request) productCache.delete(id)
+      throw error
+    })
+  if (productCache.size >= 64) productCache.delete(productCache.keys().next().value!)
+  productCache.set(id, { until: Date.now() + 30_000, request })
+  return request
+}
+
 let cache: { until: number; request: Promise<Catalog> } | undefined
 
 let homeCache: { until: number; request: Promise<Catalog> } | undefined
@@ -50,6 +75,7 @@ let homeCache: { until: number; request: Promise<Catalog> } | undefined
 export function invalidateCatalog() {
   cache = undefined
   homeCache = undefined
+  productCache.clear()
 }
 
 /** A few products for the home page. Falls back to the full list if the short one is not available. */

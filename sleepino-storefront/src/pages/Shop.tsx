@@ -5,14 +5,15 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import '../styles/shop-filters.css'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Check, ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
-import { inCollection, categories, edits, shopPath } from '../data/collections'
+import { categories, edits, shopPath } from '../data/collections'
 import { contact } from '../data/store'
-import { useCatalog } from '../data/useCatalog'
-import { type Product } from '../data/catalog'
+import { useBrowse } from '../data/useBrowse'
+import { browsePageLimit, browseStep } from '../data/browse'
 import { ProductCard } from '../components/ProductCard'
 import { Breadcrumb, CatalogError, Empty, Loading, PageHeading, PageTitle } from '../components/ui'
 
-const step = 16
+const step = browseStep
+const pageLimit = browsePageLimit
 const prices = [
   { id: '0-700', label: 'Under ₹700' },
   { id: '700-1500', label: '₹700 – ₹1,499' },
@@ -26,9 +27,7 @@ const sortOptions = [
   { id: 'new', label: 'New arrivals' },
   { id: 'name', label: 'Name: A to Z' },
 ]
-const productColours = (product: Product) => [product.color, ...product.variants.map((variant) => variant.color ?? '')]
-const options = (values: string[]) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((value) => ({ id: value, label: value }))
-const normalize = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+const options = (values: string[]) => values.map((value) => ({ id: value, label: value }))
 
 function SelectFilter({ name, value, choices, onChange, placeholder }: { name: string; value: string; choices: Array<{ id: string; label: string }>; onChange: (next: string) => void; placeholder?: string }) {
   const ref = useRef<HTMLDetailsElement>(null)
@@ -57,7 +56,13 @@ function SelectFilter({ name, value, choices, onChange, placeholder }: { name: s
 export default function Shop({ search = false }: { search?: boolean }) {
   const { collection } = useParams()
   const [params, setParams] = useSearchParams()
-  const catalog = useCatalog()
+  const browseParams = new URLSearchParams()
+  if (collection) browseParams.set('collection', collection)
+  for (const key of ['q', 'type', 'material', 'color', 'size', 'price', 'sort', 'page', 'show']) {
+    const value = params.get(key)
+    if (value) browseParams.set(key, value.slice(0, 120))
+  }
+  const catalog = useBrowse(browseParams.toString())
   const query = params.get('q') ?? ''
   const sort = params.get('sort') ?? 'featured'
   const material = params.get('material') ?? ''
@@ -65,38 +70,20 @@ export default function Shop({ search = false }: { search?: boolean }) {
   const size = params.get('size') ?? ''
   const price = params.get('price') ?? ''
   const type = params.get('type') ?? ''
-  const [min, max] = price.split('-').map(Number)
-  const pageSize = Math.max(step, Math.min(1000, Number(params.get('show')) || step))
+  const requestedSize = Number(params.get('show'))
+  const pageSize = Number.isSafeInteger(requestedSize) ? Math.max(step, Math.min(pageLimit, requestedSize)) : step
   const parent = categories.find((item) => item.id === collection || item.sub.some(([id]) => id === collection))
   const sub = parent?.sub.find(([id]) => id === collection)
   const edit = edits.find((item) => item.id === collection)
   const title = search ? 'Search bedding' : sub?.[1] ?? edit?.name ?? parent?.name ?? 'Shop all bedding'
-  const tokens = normalize(query).split(' ').filter(Boolean).map((word) => word.length > 3 ? word.replace(/s$/, '') : word)
-  let collectionProducts: Product[] = []
-  if (catalog.status === 'ready') {
-    collectionProducts = collection ? catalog.data.products.filter((product) => inCollection(product, collection)) : catalog.data.products
-  }
-
-  const matches = collectionProducts.filter((product) => {
-    const categoryName = categories.find((category) => category.id === product.category)?.name
-    const content = normalize([product.title, product.sku, categoryName, ...productColours(product), product.material, product.composition, ...product.variants.flatMap((variant) => [variant.size, variant.sku])].join(' '))
-    return tokens.every((word) => content.includes(word))
-  })
-  const filtered = matches.filter((product) =>
-    (!type || product.category === type) && (!material || product.material === material) && (!color || productColours(product).includes(color))
-    && (!size && !price || (size ? product.variants.filter((variant) => variant.size === size) : [product]).some((item) => !price || (item.price >= min && item.price < max)) && (!size || product.variants.some((variant) => variant.size === size))),
-  )
-  if (sort === 'low') filtered.sort((a, b) => a.price - b.price)
-  if (sort === 'high') filtered.sort((a, b) => b.price - a.price)
-  if (sort === 'name') filtered.sort((a, b) => a.title.localeCompare(b.title))
-  if (sort === 'new' && catalog.status === 'ready') {
-    const ranks = new Map(catalog.data.newArrivals.map((id, index) => [id, index]))
-    filtered.sort((a, b) => (ranks.get(a.id) ?? ranks.size) - (ranks.get(b.id) ?? ranks.size))
-  }
+  const data = catalog.status === 'ready' ? catalog.data : undefined
+  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / pageLimit))
+  const page = data?.page ?? 1
 
   function setOption(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (key !== 'show') next.delete('show')
+    if (key !== 'show' && key !== 'page') next.delete('page')
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next, { preventScrollReset: true })
@@ -142,20 +129,24 @@ export default function Shop({ search = false }: { search?: boolean }) {
         <summary><SlidersHorizontal size={17} aria-hidden="true" /> Filter and sort</summary>
         <div className="filter-list">
           {!parent && <SelectFilter name="Product type" value={type} choices={categories.map((item) => ({ id: item.id, label: item.name }))} onChange={(value) => setOption('type', value)} placeholder="All types" />}
-          <SelectFilter name="Fabric" value={material} choices={options(matches.map((item) => item.material))} onChange={(value) => setOption('material', value)} placeholder="All fabrics" />
-          <SelectFilter name="Colour" value={color} choices={options(matches.flatMap(productColours))} onChange={(value) => setOption('color', value)} placeholder="All colours" />
-          <SelectFilter name="Size" value={size} choices={options(matches.flatMap((item) => item.variants.map((variant) => variant.size)))} onChange={(value) => setOption('size', value)} placeholder="All sizes" />
+          <SelectFilter name="Fabric" value={material} choices={options(catalog.data.facets.material)} onChange={(value) => setOption('material', value)} placeholder="All fabrics" />
+          <SelectFilter name="Colour" value={color} choices={options(catalog.data.facets.color)} onChange={(value) => setOption('color', value)} placeholder="All colours" />
+          <SelectFilter name="Size" value={size} choices={options(catalog.data.facets.size)} onChange={(value) => setOption('size', value)} placeholder="All sizes" />
           <SelectFilter name="Price" value={price} choices={prices} onChange={(value) => setOption('price', value)} placeholder="All prices" />
           <SelectFilter name="Sort by" value={sort} choices={sortOptions} onChange={(value) => setOption('sort', value)} />
         </div>
       </details>
       <div className="results-meta">
-        <p role="status">{filtered.length} {filtered.length === 1 ? 'item' : 'items'}{query && ' for “' + query + '”'}</p>
+        <p role="status">{catalog.refreshing ? 'Updating results…' : <>{catalog.data.total} {catalog.data.total === 1 ? 'item' : 'items'}{query && ' for “' + query + '”'}</>}</p>
         {(type || material || color || price || size || sort !== 'featured') && <button type="button" className="text-link" onClick={clear}>Clear filters</button>}
       </div>
-      {filtered.length ? <>
-        <div className="product-grid shop-grid">{filtered.slice(0, pageSize).map((product) => <ProductCard key={product.id} product={product} heading="h2" />)}</div>
-        {filtered.length > pageSize && <div className="load-more"><button type="button" className="button button-outline" onClick={() => setOption('show', String(pageSize + step))}>Load more</button></div>}
+      {catalog.data.total ? <>
+        <div id="shop-results" className="product-grid shop-grid" aria-busy={catalog.refreshing}>{catalog.data.products.map((product) => <ProductCard key={product.id} product={product} heading="h2" />)}</div>
+        {((page - 1) * pageLimit + pageSize < catalog.data.total || page > 1) && <div className="load-more">
+          {page > 1 && <button type="button" className="button button-outline" disabled={catalog.refreshing} onClick={() => { setOption('page', String(page - 1)); document.getElementById('shop-results')?.scrollIntoView() }}>Previous page</button>}
+          {pageSize < pageLimit && (page - 1) * pageLimit + pageSize < catalog.data.total && <button type="button" className="button button-outline" disabled={catalog.refreshing} onClick={() => setOption('show', String(Math.min(pageLimit, pageSize + step)))}>Load more</button>}
+          {pageSize >= pageLimit && page < totalPages && <button type="button" className="button button-outline" disabled={catalog.refreshing} onClick={() => { setOption('page', String(page + 1)); document.getElementById('shop-results')?.scrollIntoView() }}>Next page</button>}
+        </div>}
 
       </> : <Empty title="No bedding found."><p>Try a different search or clear the selected filters.</p></Empty>}
     </>}

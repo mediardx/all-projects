@@ -7,7 +7,7 @@ import { Empty, Loading, PageTitle } from './components/ui'
 import { categories, edits, officialId, shopPath } from './data/collections'
 import { policies } from './data/store'
 import Home from './pages/Home'
-import { StoreProvider, useStore } from './state/store'
+import { StoreProvider, useStoreMessage } from './state/store'
 import { PageEffects } from './components/layout/PageEffects'
 import { Tilt } from './components/layout/Tilt'
 
@@ -55,7 +55,7 @@ function OriginalCollection() {
 function Storefront() {
   const location = useLocation()
   const navigationType = useNavigationType()
-  const { message } = useStore()
+  const message = useStoreMessage()
   const previousPath = useRef(location.pathname)
   const page = useRef<HTMLElement>(null)
 

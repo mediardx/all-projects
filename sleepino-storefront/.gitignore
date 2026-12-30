@@ -11,3 +11,7 @@ dist/
 wrangler.production.local.json
 
 public/products/*.tmp
+
+performance-results/
+dist-profile/
+dist-analyze/

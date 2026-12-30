@@ -21,4 +21,4 @@
     .product-grid > .product-card:nth-child(4n+4) { animation-range: entry 12% entry 66%; }
   }
 }
-@keyframes card-rise { from { opacity: 0; translate: 0 48px; } }
+@keyframes card-rise { from { translate: 0 12px; } }

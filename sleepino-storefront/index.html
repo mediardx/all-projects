@@ -13,24 +13,29 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       if (location.pathname === '%BASE_URL%') {
-        const hero = document.createElement('link');
-        hero.rel = 'preload';
-        hero.as = 'image';
-        hero.fetchPriority = 'high';
-        hero.imageSrcset = '%BASE_URL%images/comforters-320.webp 320w, %BASE_URL%images/comforters-560.webp 560w, %BASE_URL%images/comforters-840.webp 840w';
-        hero.imageSizes = '(max-width: 760px) 56vw, 420px';
-        document.head.appendChild(hero);
+        for (const name of ['fitted', 'comforters']) {
+          const hero = document.createElement('link');
+          const base = '%BASE_URL%images/' + name;
+          hero.rel = 'preload';
+          hero.as = 'image';
+          hero.href = base + '-560.webp';
+          hero.fetchPriority = 'high';
+          hero.imageSrcset = base + '-320.webp 320w, ' + base + '-560.webp 560w, ' + base + '-840.webp 840w';
+          hero.imageSizes = '(max-width: 760px) 56vw, 420px';
+          document.head.appendChild(hero);
+        }
       }
     </script>
     <script>
-      // The product list is the slowest request, so start it before the app's own code arrives.
+      // Start the smallest relevant catalog request before the app code arrives.
       const page = location.pathname.slice('%BASE_URL%'.length);
-      if (page === '' || page.startsWith('shop') || page.startsWith('product')) {
+      if (page === '' || page.startsWith('product/')) {
         const catalog = document.createElement('link');
         catalog.rel = 'preload';
         catalog.as = 'fetch';
         catalog.crossOrigin = 'anonymous';
-        catalog.href = '%BASE_URL%api/catalog' + (page === '' ? '/home' : '');
+        const id = page.startsWith('product/') ? page.split('/')[1] : '';
+        catalog.href = '%BASE_URL%api/catalog' + (page === '' ? '/home' : id ? '/product/' + encodeURIComponent(decodeURIComponent(id)) : '');
         document.head.appendChild(catalog);
       }
     </script>

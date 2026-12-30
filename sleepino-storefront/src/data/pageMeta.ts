@@ -1,3 +1,4 @@
+import { homeTitle } from './site'
 import { productName, productPath, priceText, type Product } from './catalog'
 import posts from './blogs.json'
 import { categories, edits, inCollection, officialId, shopPath } from './collections'
@@ -23,7 +24,7 @@ export interface PageMeta {
 
 export interface Rating { name: string; rating: number; text: string; createdAt: string }
 
-export const homeTitle = 'Bed Sheets, Comforters & Bedding Online India | Sleepino'
+
 export const defaultImage = siteUrl + '/images/hero-960.webp'
 
 interface Entry { title: string; heading: string; description: string }
