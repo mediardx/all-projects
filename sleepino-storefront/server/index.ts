@@ -32,7 +32,7 @@ if (existsSync(join(dist, 'index.html'))) {
   app.use(express.static(dist, { setHeaders(response, path) {
     if (/[\\/](?:products|assets)[\\/]/.test(path)) response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
   } }))
-  app.get('/{*path}', (_request, response) => response.sendFile(join(dist, 'index.html')))
+  app.get('/{*path}', (_request, response) => response.sendFile('index.html', { root: dist }))
 }
 const host = process.env.SLEEPINO_HOST || '127.0.0.1'
 const port = Number(process.env.SLEEPINO_PORT || 8787)

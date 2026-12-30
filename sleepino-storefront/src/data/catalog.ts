@@ -41,6 +41,7 @@ export interface Catalog {
   spotlight: string[]
   newArrivals: string[]
   menu?: Record<string, string>
+  availabilitySource?: 'cached' | 'snapshot'
 }
 
 let cache: { until: number; request: Promise<Catalog> } | undefined
@@ -68,14 +69,16 @@ export function loadHomeCatalog() {
 
 async function fetchCatalog() {
   const base = import.meta.env.BASE_URL
-  const live = await fetch(base + 'api/catalog', { signal: AbortSignal.timeout(15000) }).catch(() => null)
-  if (live?.status === 503) throw new Error('The catalog database is unavailable.')
-  if (live?.ok && live.headers.get('content-type')?.includes('application/json')) {
-    return live.json() as Promise<Catalog>
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const live = await fetch(base + 'api/catalog', { signal: AbortSignal.timeout(6000), cache: 'no-store' }).catch(() => null)
+    if (live?.ok && live.headers.get('content-type')?.includes('application/json')) return live.json() as Promise<Catalog>
+    if (live && live.status < 500 && live.status !== 408 && live.status !== 404 && !live.ok) throw new Error('Catalog is unavailable.')
+    if (!attempt) await new Promise((resolve) => setTimeout(resolve, 350))
   }
   const snapshot = await fetch(base + 'catalog.json')
   if (!snapshot.ok) throw new Error('Catalog is unavailable.')
-  return snapshot.json() as Promise<Catalog>
+  const data = await snapshot.json() as Catalog
+  return { ...data, availabilitySource: 'snapshot' as const }
 }
 
 export function loadCatalog() {

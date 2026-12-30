@@ -136,3 +136,10 @@ export function CatalogError({ retry }: { retry: () => void }) {
     <Link className="text-link" to="/contact">Contact support</Link>
   </Empty>
 }
+
+export function CatalogNotice({ retry }: { retry: () => void }) {
+  return <div className="catalog-notice" role="status">
+    <span>Showing a saved catalog while live availability is reconnecting. Prices and stock need confirmation.</span>
+    <button type="button" className="text-link" onClick={retry}>Refresh availability</button>
+  </div>
+}

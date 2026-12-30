@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
 import type { Db } from 'mongodb'
 import type { Catalog } from '../src/data/catalog'
+import { createPublicCatalog } from './publicCatalog'
 import { pageMeta, sitemapXml, type Rating } from '../src/data/pageMeta'
 import { homeCatalog } from '../src/data/homeCatalog'
 import { workbookMaxBytes, workbookType, type WorkbookResult } from '../src/data/importContract'
@@ -84,14 +85,16 @@ export function createStorefrontApp(options: AppOptions) {
     })
   }
 
+  const publicCatalog = createPublicCatalog(getProducts)
+
   // Search engines and link previews: read by the Worker, which refuses these paths from outside.
   let seoCache: { until: number; products: Catalog['products'] } | undefined
   async function seoProducts() {
     if (seoCache && seoCache.until > Date.now()) return { products: seoCache.products, complete: true }
     try {
-      const products = await getProducts()
-      seoCache = { until: Date.now() + 60_000, products }
-      return { products, complete: true }
+      const { value: products, stale } = await publicCatalog.get()
+      if (!stale) seoCache = { until: Date.now() + 60_000, products }
+      return { products, complete: !stale }
     } catch { return { products: snapshot.products, complete: false } }
   }
 
@@ -113,8 +116,9 @@ export function createStorefrontApp(options: AppOptions) {
 
   app.get('/api/catalog/home', async (_request, response) => {
     try {
-      const short = homeCatalog({ ...snapshot, products: await getProducts() })
-      response.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
+      const { value: products, stale } = await publicCatalog.get()
+      const short = { ...homeCatalog({ ...snapshot, products }), ...(stale ? { availabilitySource: 'cached' } : {}) }
+      response.setHeader('Cache-Control', stale ? 'no-store' : 'public, max-age=60, stale-while-revalidate=300')
       return response.json(short)
     } catch {
       return response.status(503).json({ message: 'The live catalog database is unavailable.' })
@@ -123,11 +127,11 @@ export function createStorefrontApp(options: AppOptions) {
 
   app.get('/api/catalog', async (_request, response) => {
     try {
-      const products = await getProducts()
+      const { value: products, stale } = await publicCatalog.get()
       const imported = products.filter((product) => product.id.startsWith('excel-')).map((product) => product.id)
       // Repeat visits reuse the list for a minute. Checkout always re-reads prices on the server.
-      response.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
-      return response.json({ ...snapshot, products, newArrivals: [...imported, ...snapshot.newArrivals] })
+      response.setHeader('Cache-Control', stale ? 'no-store' : 'public, max-age=60, stale-while-revalidate=300')
+      return response.json({ ...snapshot, products, newArrivals: [...imported, ...snapshot.newArrivals], ...(stale ? { availabilitySource: 'cached' } : {}) })
     } catch {
       return response.status(503).json({ message: 'The live catalog database is unavailable.' })
     }
@@ -178,6 +182,8 @@ export function createStorefrontApp(options: AppOptions) {
         },
       })))
       if (db) await syncImportedInventory(db, products)
+      publicCatalog.invalidate()
+      seoCache = undefined
       const publishedCount = products.filter((product) => product.published).length
       const summary: WorkbookResult = {
         inserted: result.upsertedCount,

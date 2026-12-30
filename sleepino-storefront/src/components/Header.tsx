@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { categories, shopPath } from '../data/collections'
@@ -6,6 +6,59 @@ import { useStore } from '../state/store'
 import { Dialog } from './Dialog'
 import { MenuTiles, preloadMenu } from './layout/MenuTiles'
 import { Wordmark } from './ui'
+
+type Category = typeof categories[number]
+
+function MegaItem({ category, open, onOpen, onClose }: { category: Category; open: boolean; onOpen: () => void; onClose: () => void }) {
+  const item = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const pinned = useRef(false)
+  const opening = useRef<number | undefined>(undefined)
+  const closing = useRef<number | undefined>(undefined)
+  const cancelTimers = () => {
+    window.clearTimeout(opening.current)
+    window.clearTimeout(closing.current)
+    opening.current = closing.current = undefined
+  }
+  useEffect(() => () => { window.clearTimeout(opening.current); window.clearTimeout(closing.current) }, [])
+  useEffect(() => { if (!open) pinned.current = false }, [open])
+  useLayoutEffect(() => {
+    const anchor = item.current, menu = panel.current
+    if (!open || !anchor || !menu) return
+    const position = () => {
+      const rect = anchor.getBoundingClientRect()
+      const width = menu.getBoundingClientRect().width
+      const margin = 12
+      const left = Math.max(margin, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - margin))
+      menu.style.left = (left - rect.left) + 'px'
+    }
+    position()
+    const observer = new ResizeObserver(position)
+    observer.observe(anchor)
+    observer.observe(menu)
+    window.addEventListener('resize', position)
+    return () => { observer.disconnect(); window.removeEventListener('resize', position) }
+  }, [open])
+  return <div className="mega-item" ref={item}
+    onPointerEnter={(event) => {
+      if (event.pointerType !== 'mouse') return
+      cancelTimers()
+      if (!open) opening.current = window.setTimeout(onOpen, 110)
+    }}
+    onPointerLeave={(event) => {
+      if (event.pointerType !== 'mouse') return
+      cancelTimers()
+      if (!pinned.current) closing.current = window.setTimeout(onClose, 180)
+    }}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) { cancelTimers(); onClose() } }}
+    onKeyDown={(event) => { if (event.key === 'Escape' && open) { cancelTimers(); event.preventDefault(); event.stopPropagation(); trigger.current?.focus(); onClose() } }}>
+    <NavLink to={shopPath(category.id)} onClick={onClose}>{category.name}</NavLink>
+    <button ref={trigger} type="button" aria-label={'Show ' + category.name + ' menu'} aria-expanded={open} aria-controls={open ? 'menu-' + category.id : undefined}
+      onClick={() => { cancelTimers(); if (open && pinned.current) { pinned.current = false; onClose() } else { pinned.current = true; onOpen() } }}><ChevronDown aria-hidden="true" size={14} /></button>
+    {open && <div ref={panel} id={'menu-' + category.id} className="mega-panel"><MenuTiles category={category} onSelect={onClose} /></div>}
+  </div>
+}
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -43,16 +96,11 @@ export function Header() {
       <div className="shell header-inner">
         <button type="button" className="icon-button mobile-menu" aria-label="Open navigation" onClick={(event) => { event.currentTarget.focus(); setMobileOpen(true) }}><Menu aria-hidden="true" size={24} /></button>
         <Wordmark />
-        <nav className="desktop-nav mega-nav" aria-label="Primary navigation" onPointerEnter={preloadMenu} onMouseLeave={() => setOpenMenu(undefined)}>
-          <NavLink to="/shop" end onMouseEnter={() => setOpenMenu(undefined)}>Shop all</NavLink>
-          {categories.map((category) => <div className="mega-item" key={category.id} onMouseEnter={() => setOpenMenu(category.id)}
-            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(undefined) }}>
-            <NavLink to={shopPath(category.id)} onClick={() => setOpenMenu(undefined)}>{category.id === 'more' ? 'More' : category.name}</NavLink>
-            <button type="button" aria-label={'Show ' + category.name + ' menu'} aria-expanded={openMenu === category.id}
-              onClick={() => setOpenMenu(openMenu === category.id ? undefined : category.id)}><ChevronDown aria-hidden="true" size={14} /></button>
-            {openMenu === category.id && <div className="mega-panel"><MenuTiles category={category} onSelect={() => setOpenMenu(undefined)} /></div>}
-          </div>)}
-          <NavLink to="/about-us" onMouseEnter={() => setOpenMenu(undefined)}>Our story</NavLink>
+        <nav className="desktop-nav mega-nav" aria-label="Primary navigation" onPointerEnter={preloadMenu}>
+          <NavLink to="/shop" end>Shop all</NavLink>
+          {categories.map((category) => <MegaItem key={category.id} category={category} open={openMenu === category.id}
+            onOpen={() => setOpenMenu(category.id)} onClose={() => setOpenMenu((current) => current === category.id ? undefined : current)} />)}
+          <NavLink to="/about-us">Our story</NavLink>
         </nav>
         <nav className="header-actions" aria-label="Shopping tools">
           <Link to="/search" className="icon-button" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>

@@ -7,13 +7,14 @@ import { contact, marketplaces } from '../../data/store'
 import { look } from '../../data/homeCatalog'
 import { useHomeCatalog } from '../../data/useCatalog'
 import { useStore } from '../../state/store'
+import { CatalogNotice } from '../ui'
 import '../../styles/shop-the-look.css'
 import '../../styles/marketplace-ticker.css'
 
 const defaultVariant = (product: Product) => product.variants.find((item) => item.available && item.price === product.price)
   ?? product.variants.find((item) => item.available)
 
-function SpotCard({ product, x, y, onClose }: { product: Product; x: number; y: number; onClose: () => void }) {
+function SpotCard({ product, x, y, onClose, stale }: { product: Product; x: number; y: number; onClose: () => void; stale: boolean }) {
   const { add } = useStore()
   const [variantId, setVariantId] = useState(defaultVariant(product)!.id)
   const variant = product.variants.find((item) => item.id === variantId) ?? defaultVariant(product)!
@@ -29,7 +30,7 @@ function SpotCard({ product, x, y, onClose }: { product: Product; x: number; y: 
       <select aria-label="Size" value={variant.id} onChange={(event) => setVariantId(event.target.value)}>
         {product.variants.filter((item) => item.available).map((item) => <option key={item.id} value={item.id}>{[item.size, item.color].filter(Boolean).join(' · ')}</option>)}
       </select>
-      <button type="button" className="button button-primary" onClick={() => { add(product, variant, 1); onClose() }}>Add to bag</button>
+      <button type="button" className="button button-primary" disabled={stale} onClick={() => { if (!stale) { add(product, variant, 1); onClose() } }}>Add to bag</button>
     </div>
   </div>
 }
@@ -55,6 +56,7 @@ export function ShopTheLook() {
 
   return <section className="shell section-space" aria-labelledby="look-title">
     <div className="section-heading"><div><p className="eyebrow">Shop the look</p><h2 id="look-title">The whole bed, in one go.</h2></div></div>
+    {catalog.status === 'ready' && catalog.data.availabilitySource && <CatalogNotice retry={catalog.retry} />}
     <div className="look">
       <div className="look-photo">
         <div className="look-frame">
@@ -63,7 +65,7 @@ export function ShopTheLook() {
           aria-expanded={active === item.id} aria-label={'Show ' + productSeo(item.product).title} onClick={() => setActive(item.id)}
           onMouseEnter={() => setActive(item.id)}>{index + 1}</button>)}
         </div>
-        {open && <SpotCard key={open.id} product={open.product} x={open.x} y={open.y} onClose={() => setActive(undefined)} />}
+        {open && <SpotCard key={open.id} product={open.product} x={open.x} y={open.y} stale={catalog.status === 'ready' && Boolean(catalog.data.availabilitySource)} onClose={() => setActive(undefined)} />}
       </div>
       <div className="look-list">
         <ol>{items.map((item, index) => <li key={item.id} data-active={active === item.id || undefined}>
@@ -72,7 +74,7 @@ export function ShopTheLook() {
           <Link to={productPath(item.product)}>{productSeo(item.product).title || productName(item.product)}<strong>{priceText(defaultVariant(item.product)!.price)}</strong></Link>
         </li>)}</ol>
         <p className="muted small">Styled photo. Colours and sizes are on each product page.</p>
-        <button type="button" className="button button-primary" onClick={() => items.forEach((item) => add(item.product, defaultVariant(item.product)!, 1))}>
+        <button type="button" className="button button-primary" disabled={catalog.status === 'ready' && Boolean(catalog.data.availabilitySource)} onClick={() => items.forEach((item) => add(item.product, defaultVariant(item.product)!, 1))}>
           <ShoppingBag size={18} aria-hidden="true" /> Add all to bag
         </button>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadCatalog, loadHomeCatalog } from './catalog'
+import { invalidateCatalog, loadCatalog, loadHomeCatalog } from './catalog'
 
 type CatalogData = Awaited<ReturnType<typeof loadCatalog>>
 type CatalogState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: CatalogData }
@@ -20,6 +20,7 @@ export function useCatalog(load = loadCatalog) {
   return {
     ...state,
     retry() {
+      invalidateCatalog()
       setState({ status: 'loading' })
       setAttempt((count) => count + 1)
     },

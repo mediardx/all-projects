@@ -10,7 +10,7 @@ import { contact } from '../data/store'
 import { useCatalog } from '../data/useCatalog'
 import { type Product } from '../data/catalog'
 import { ProductCard } from '../components/ProductCard'
-import { Breadcrumb, CatalogError, Empty, Loading, PageHeading, PageTitle } from '../components/ui'
+import { Breadcrumb, CatalogError, CatalogNotice, Empty, Loading, PageHeading, PageTitle } from '../components/ui'
 
 const step = 16
 const prices = [
@@ -138,6 +138,7 @@ export default function Shop({ search = false }: { search?: boolean }) {
     {catalog.status === 'loading' && <Loading />}
     {catalog.status === 'error' && <CatalogError retry={catalog.retry} />}
     {catalog.status === 'ready' && <>
+      {catalog.data.availabilitySource && <CatalogNotice retry={catalog.retry} />}
       <details className="shop-filters" open>
         <summary><SlidersHorizontal size={17} aria-hidden="true" /> Filter and sort</summary>
         <div className="filter-list">

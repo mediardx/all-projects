@@ -7,6 +7,7 @@ import { family } from '../../data/homeCatalog'
 import { bestSellerIds } from '../../data/store'
 import { useHomeCatalog } from '../../data/useCatalog'
 import { useStore } from '../../state/store'
+import { CatalogNotice } from '../ui'
 import { hoverImage, ProductPhoto } from '../ProductPhoto'
 import '../../styles/bestsellers.css'
 
@@ -20,7 +21,7 @@ const swatches: [RegExp, string][] = [
 ]
 const swatch = (color: string) => swatches.find(([pattern]) => pattern.test(color))?.[1] ?? '#dfd3c9'
 
-function Card({ product, colours }: { product: Product; colours: Product[] }) {
+function Card({ product, colours, stale }: { product: Product; colours: Product[]; stale: boolean }) {
   const { add } = useStore()
   const [shown, setShown] = useState(product)
   const variant = shown.variants.find((item) => item.available && item.price === shown.price) ?? shown.variants.find((item) => item.available)
@@ -34,7 +35,7 @@ function Card({ product, colours }: { product: Product; colours: Product[] }) {
         {peek && second && <span className="best-second"><ProductPhoto product={shown} src={second} eager /></span>}
       </Link>
       <span className="best-badge">Bestseller</span>
-      {variant && <button type="button" className="best-add" aria-label={'Add ' + name + ', ' + variant.size + ', to bag'} onClick={() => add(shown, variant, 1)}><Plus size={16} aria-hidden="true" /> Quick add</button>}
+      {variant && <button type="button" className="best-add" disabled={stale} aria-label={'Add ' + name + ', ' + variant.size + ', to bag'} onClick={() => { if (!stale) add(shown, variant, 1) }}><Plus size={16} aria-hidden="true" /> Quick add</button>}
     </div>
     <h3><Link to={productPath(shown)}>{name}</Link></h3>
     <p className="price"><span>{priceText(shown.price)}</span>{shown.compareAt > shown.price && <del>MRP {priceText(shown.compareAt)}</del>}{off > 0 && <em>{off}% off</em>}</p>
@@ -66,10 +67,11 @@ export function Bestsellers() {
           <button type="button" className="best-arrow" aria-label="Next products" onClick={() => scroll(1)}><ChevronRight aria-hidden="true" /></button>
         </div>
       </header>
+      {catalog.data.availabilitySource && <CatalogNotice retry={catalog.retry} />}
       <div className="best-frame">
         <ul className="best-track" ref={track}>{items.map((product) => {
           const colours = [...new Map(products.filter((other) => other.color && family(other) === family(product)).map((other) => [other.color, other])).values()]
-          return <Card key={product.id} product={product} colours={[product, ...colours.filter((other) => other.color !== product.color)]} />
+          return <Card key={product.id} product={product} stale={Boolean(catalog.data.availabilitySource)} colours={[product, ...colours.filter((other) => other.color !== product.color)]} />
         })}</ul>
       </div>
     </div>

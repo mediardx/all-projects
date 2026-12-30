@@ -23,14 +23,14 @@
       }
     </script>
     <script>
-      // The product list is the slowest request, so start it before the app's own code arrives.
+      // Warm the small home catalog. Shop and product pages request it on demand.
       const page = location.pathname.slice('%BASE_URL%'.length);
-      if (page === '' || page.startsWith('shop') || page.startsWith('product')) {
+      if (page === '') {
         const catalog = document.createElement('link');
         catalog.rel = 'preload';
         catalog.as = 'fetch';
         catalog.crossOrigin = 'anonymous';
-        catalog.href = '%BASE_URL%api/catalog' + (page === '' ? '/home' : '');
+        catalog.href = '%BASE_URL%api/catalog/home';
         document.head.appendChild(catalog);
       }
     </script>

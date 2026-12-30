@@ -4,6 +4,12 @@ A standalone React, TypeScript, Vite and MongoDB storefront. Public catalog imag
 
 For Cloudflare Free deployment, see [CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md).
 
+## Navigation and catalog regression checks
+
+After `npm run build`, start the server with `npm start`, then run `npm run test:navigation -- http://127.0.0.1:8787` in another terminal. The browser test requires Node.js 22.12+ and Chrome. Set `CHROME_PATH` if Chrome is installed outside the default Windows location. Run `npm run test:catalog-cache` for cache and outage tests.
+
+Public catalog reads share a short-lived cache and refresh in the background. If live reads fail, the site can show saved data with a warning and disables new purchases until availability is refreshed. Checkout always reads live inventory and prices.
+
 ## Local development
 
 Use Node.js 20.19+ or 22.12+ and a running MongoDB instance.

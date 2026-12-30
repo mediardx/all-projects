@@ -4,7 +4,7 @@ import { ProductInfo } from '../components/product/ProductInfo'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BuyBar, BuyPromises, ShareButton, zoom, Urgency } from '../components/product/BuyExtras'
 import { Dialog } from '../components/Dialog'
-import { Breadcrumb, CatalogError, Empty, Loading, PageTitle } from '../components/ui'
+import { Breadcrumb, CatalogError, CatalogNotice, Empty, Loading, PageTitle } from '../components/ui'
 import { ProductCard } from '../components/ProductCard'
 import { ProductPhoto } from '../components/ProductPhoto'
 import { RelatedReviews } from '../components/product/RelatedReviews'
@@ -17,7 +17,7 @@ import { useCatalog } from '../data/useCatalog'
 import { ProductReviews } from './Reviews'
 import { useStore } from '../state/store'
 
-function ProductDetails({ product, otherProducts, sku }: { product: Product; otherProducts: Product[]; sku?: string }) {
+function ProductDetails({ product, otherProducts, sku, retry }: { product: Product; otherProducts: Product[]; sku?: string; retry?: () => void }) {
   const category = categories.find((item) => item.id === product.category)
   const matchedSku = product.variants.find((item) => item.id === (sku ?? product.url.split('/').at(-1)))
   const defaultVariant = matchedSku ?? product.variants.find((item) => item.available && item.price === product.price)
@@ -49,6 +49,7 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
   const relatedItems = [...new Map([...similar, ...related].map((item) => [item.id, item])).values()].slice(0, 4)
 
   return <div className="shell route-shell">
+    {retry && <CatalogNotice retry={retry} />}
     <PageTitle title={seo.title} description={seo.metaDescription} path={productPath(product)} jsonLd={[productJsonLd(product, ratings), breadcrumbJsonLd([
       ['Home', '/'], ['Shop', '/shop'], ...(category ? [[category.name, shopPath(category.id)] as [string, string]] : []), [seo.title, productPath(product)],
     ])]} />
@@ -77,7 +78,7 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
         <RatingSummary productId={product.id} onRatings={setRatings} />
         <p className="detail-price price"><span>{priceText(selectedPrice)}</span>{compareAt > selectedPrice && <del>{priceText(compareAt)}</del>}</p>
         {compareAt > selectedPrice && <p><span className="you-save">You save {priceText(compareAt - selectedPrice)} ({Math.round((1 - selectedPrice / compareAt) * 100)}% off)</span></p>}
-        {product.sku ? <p className="muted small">{variant?.available ? 'In stock' : 'Out of stock'}{variant?.sku && ' · SKU ' + variant.sku}</p> : <p className="muted small">Check availability before ordering.</p>}
+        {retry ? <p className="muted small">Live stock confirmation is pending.</p> : product.sku ? <p className="muted small">{variant?.available ? 'In stock' : 'Out of stock'}{variant?.sku && ' · SKU ' + variant.sku}</p> : <p className="muted small">Check availability before ordering.</p>}
         {activeColour && <p className="detail-color"><strong>Colour</strong> {activeColour}</p>}
         {alternatives.length > 0 && <div className="color-options"><p>Explore other {product.material.toLowerCase()} colours</p><div className="chip-list">{alternatives.map((item) =>
           <Link className="chip" key={item.id} to={productPath(item)}>{item.color}</Link>,
@@ -100,16 +101,16 @@ function ProductDetails({ product, otherProducts, sku }: { product: Product; oth
           </div>
           <button type="button" className="detail-save" aria-pressed={isSaved} aria-label={isSaved ? 'Remove from saved items' : 'Save this product'} onClick={() => toggleSaved(product)}><Heart size={22} aria-hidden="true" fill={isSaved ? 'currentColor' : 'none'} /> {isSaved ? 'Saved' : 'Save for later'}</button>
         </div>
-        {variant?.available && <Urgency stock={variant.stock} />}
+        {!retry && variant?.available && <Urgency stock={variant.stock} />}
         <div className="buy-actions">
-          <button className="button cta-bag" type="button" disabled={!variant?.available} onClick={() => { if (variant) add(product, variant, quantity) }}><ShoppingBag size={20} aria-hidden="true" />{variant?.available ? 'Add to bag' : 'Unavailable'}</button>
-          <button type="button" className="button buy-now" disabled={!variant?.available} onClick={() => { if (variant) {
+          <button className="button cta-bag" type="button" disabled={Boolean(retry) || !variant?.available} onClick={() => { if (variant && !retry) add(product, variant, quantity) }}><ShoppingBag size={20} aria-hidden="true" />{variant?.available ? 'Add to bag' : 'Unavailable'}</button>
+          <button type="button" className="button buy-now" disabled={Boolean(retry) || !variant?.available} onClick={() => { if (variant && !retry) {
             // Buy now sets the quantity, so an item already in the bag is not doubled.
             if (bag.some((line) => line.variant.id === variant.id)) changeQuantity(variant.id, quantity); else add(product, variant, quantity)
             navigate('/checkout')
           } }}><Zap size={19} fill="currentColor" aria-hidden="true" />Buy now</button>
         </div>
-        <BuyBar name={name} price={priceText(selectedPrice)} disabled={!variant?.available} onAdd={() => { if (variant) add(product, variant, quantity) }} />
+        <BuyBar name={name} price={priceText(selectedPrice)} disabled={Boolean(retry) || !variant?.available} onAdd={() => { if (variant && !retry) add(product, variant, quantity) }} />
         <DeliveryCheck />
         <BuyPromises />
         <div className="product-guidance">
@@ -138,5 +139,5 @@ export default function ProductPage() {
   if (catalog.status === 'error') return <CatalogError retry={catalog.retry} />
   const found = catalog.data.products.find((item) => item.id === id)
   if (!found) return <div className="shell route-shell"><PageTitle title="Product unavailable" noindex /><Empty title="We couldn't find that item."><Link className="button button-primary" to="/shop">Back to bedding</Link></Empty></div>
-  return <ProductDetails key={found.id + (sku ?? '')} product={found} otherProducts={catalog.data.products} sku={sku} />
+  return <ProductDetails key={found.id + (sku ?? '')} product={found} otherProducts={catalog.data.products} sku={sku} retry={catalog.data.availabilitySource ? catalog.retry : undefined} />
 }

@@ -13,12 +13,14 @@ let ready: Record<string, string> | undefined
 export async function loadMenuPhotos() {
   if (ready) return ready
   const data = await loadHomeCatalog()
-  ready = data.menu ?? menuPhotos(data.products)
-  return ready
+  const photos = data.menu ?? menuPhotos(data.products)
+  if (!data.availabilitySource) ready = photos
+  return photos
 }
 
 export function preloadMenu() {
-  loadMenuPhotos().then((photos) => Object.values(photos).forEach((src) => { new Image().src = src }), () => {})
+  // Warm the small menu data only. Each open panel loads its own photos.
+  void loadMenuPhotos().catch(() => {})
 }
 
 /** Picture links for a category's sub-collections, using a photo of a product in each one. */
